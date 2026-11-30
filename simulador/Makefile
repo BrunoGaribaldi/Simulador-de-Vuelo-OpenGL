@@ -1,0 +1,42 @@
+# Datos de GLAD. glad.mk define GLAD_INC_DIRS y GLAD_LIB_DIRS
+GLAD_DIR = third_party/glad
+include $(GLAD_DIR)/glad.mk
+
+# Carpetas donde se buscan los headers
+INC_DIRS = src $(GLAD_INC_DIRS)
+
+# Carpetas con código para compilar. No se revisan las subcarpetas,
+# así que cada una se tiene que agregar a esta lista
+LIB_DIRS = src $(GLAD_LIB_DIRS)
+
+# Opciones de compilación y bibliotecas
+CPPFLAGS = $(addprefix -I,$(INC_DIRS))
+CXXFLAGS = -std=c++17 -g -Wall -Wextra
+LDLIBS   = -lglfw
+
+# Buscar los archivos de código y armar la lista de objetos
+SRC = $(foreach dir,$(LIB_DIRS),$(wildcard $(dir)/*.cpp $(dir)/*.c))
+OBJ = $(patsubst %,build/%.o,$(SRC))
+
+# Unir los objetos para crear el programa
+bin/simulador: $(OBJ)
+	mkdir -p bin
+	g++ $(OBJ) -o $@ $(LDLIBS)
+
+# Compilar cada archivo de C++
+build/%.cpp.o: %.cpp
+	mkdir -p $(dir $@)
+	g++ $(CXXFLAGS) $(CPPFLAGS) -c $< -o $@
+
+# Compilar cada archivo de C, por ahora solo GLAD
+build/%.c.o: %.c
+	mkdir -p $(dir $@)
+	gcc $(CPPFLAGS) -c $< -o $@
+
+run: bin/simulador
+	./bin/simulador
+
+clean:
+	rm -rf build bin
+
+.PHONY: run clean
