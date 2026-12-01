@@ -7,10 +7,11 @@ INC_DIRS = src $(GLAD_INC_DIRS)
 
 # Carpetas con código para compilar. No se revisan las subcarpetas,
 # así que cada una se tiene que agregar a esta lista
-LIB_DIRS = src $(GLAD_LIB_DIRS)
+LIB_DIRS = src src/common $(GLAD_LIB_DIRS)
 
-# Opciones de compilación y bibliotecas
-CPPFLAGS = $(addprefix -I,$(INC_DIRS))
+# Opciones de compilación y bibliotecas. Con -MMD -MP, el compilador
+# anota en archivos .d qué headers usa cada archivo de código
+CPPFLAGS = $(addprefix -I,$(INC_DIRS)) -MMD -MP
 CXXFLAGS = -std=c++17 -g -Wall -Wextra
 LDLIBS   = -lglfw
 
@@ -38,5 +39,9 @@ run: bin/simulador
 
 clean:
 	rm -rf build bin
+
+# Leer los archivos .d para volver a compilar cuando cambia un header.
+# El guion evita un error si todavía no existen
+-include $(OBJ:.o=.d)
 
 .PHONY: run clean
