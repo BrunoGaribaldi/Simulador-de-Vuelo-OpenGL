@@ -38,6 +38,9 @@ int main()
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
+    //supersampling
+    glfwWindowHint(GLFW_SAMPLES, 16);
+
     // Crear la ventana con su contexto de OpenGL
     GLFWwindow* window = glfwCreateWindow(800, 600, "Simulador de vuelo", nullptr, nullptr);
     if (window == nullptr) {
