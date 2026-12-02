@@ -1,0 +1,43 @@
+#include "graficos/renderer.h"
+#include <glad/gl.h>
+
+
+bool Renderer::init(const ShaderSource& solid_source){
+
+    // si el shader no compila no podemos dibujar nada, así que avisamos con false.
+    if (!solid_shader_.compile_from_source(solid_source.vs, solid_source.fs)) {
+        return false;
+    }
+
+    // el test de profundidad viene apagado. Se prende una sola vez, al iniciar.
+    glEnable(GL_DEPTH_TEST);
+
+    return true;
+}
+
+
+void Renderer::draw(const Scene& scene, const CameraData& camera) const{
+
+    // borramos el color y la profundidad del cuadro anterior. Hacen falta los dos bits.
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    // activamos el programa. glDrawElements dibuja con el programa que esté activo.
+    solid_shader_.use();
+
+    // la vista y la proyección son las mismas para todo lo que se dibuja en este cuadro.
+    solid_shader_.set_uniform("uView", camera.view);
+    solid_shader_.set_uniform("uProjection", camera.projection);
+
+    // las cinco mallas son del mismo avión, así que comparten la matriz de modelo.
+    const Aircraft& aircraft = scene.aircraft();
+    solid_shader_.set_uniform("uModel", aircraft.model());
+
+    // dibujamos cada malla. name no se usa, pero hace falta para desarmar el par del mapa.
+    for (const auto& [name, mesh] : aircraft.meshes()) {
+        // activamos el VAO de esta malla, que sabe dónde están sus vértices y sus índices.
+        glBindVertexArray(mesh.vao());
+        // cada 3 índices forman un triángulo. count es la cantidad de índices, el tipo es unsigned int
+        // y nullptr es el byte del EBO desde donde se empieza a leer, o sea el principio.
+        glDrawElements(GL_TRIANGLES, mesh.count(), GL_UNSIGNED_INT, nullptr);
+    }
+}

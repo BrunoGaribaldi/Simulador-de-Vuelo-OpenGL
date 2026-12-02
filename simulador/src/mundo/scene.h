@@ -1,0 +1,24 @@
+#pragma once
+#include "common/mesh_data.h"   // trae ModelData, el modelo del avión en RAM
+#include "mundo/aircraft.h"     // trae Aircraft, el avión de la escena
+
+
+// Scene sabe qué objetos hay en el mundo y es su dueña.
+// Por ahora solo tiene el avión. Más adelante se suman el terreno, el cielo y los checkpoints.
+// No dibuja. Renderer lee la escena para dibujarla.
+class Scene{
+
+public:
+
+    // carga en la placa todo lo que tiene la escena. Por ahora, solo el avión.
+    void load(const ModelData& aircraft_model);
+
+    // devuelve el avión, que Renderer va a leer para dibujarlo.
+    const Aircraft& aircraft(void) const {
+        return aircraft_;
+    }
+
+private:
+
+    Aircraft aircraft_;   // el avión. Cuando se destruye la escena, se destruyen él y sus mallas.
+};

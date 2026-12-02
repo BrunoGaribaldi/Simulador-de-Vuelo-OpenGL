@@ -7,7 +7,7 @@ INC_DIRS = src $(GLAD_INC_DIRS)
 
 # Carpetas con código para compilar. No se revisan las subcarpetas,
 # así que cada una se tiene que agregar a esta lista
-LIB_DIRS = src src/common src/graficos $(GLAD_LIB_DIRS)
+LIB_DIRS = src src/common src/graficos src/mundo $(GLAD_LIB_DIRS)
 
 # Opciones de compilación y bibliotecas. Con -MMD -MP, el compilador
 # anota en archivos .d qué headers usa cada archivo de código

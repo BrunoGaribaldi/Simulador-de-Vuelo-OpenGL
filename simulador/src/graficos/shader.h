@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <glm/glm.hpp>
 
 
 
@@ -26,6 +27,10 @@ public:
     void clear(void);                                                       // borra el programa glDeleteProgram y deja id_ = 0
 
     unsigned int id(void) const { return id_; }                             // devuelve el numero del programa.
+
+    //función para mandar los datos uniform a los shaders.
+    //name es el nombre del uniform, m es la matriz de transformación que vamos a usar (mvp)
+    void set_uniform(const std::string& name, const glm::mat4& m) const;
 
 
 private:

@@ -1,12 +1,13 @@
 #include <iostream>
-#include <map>
 
 // GLAD se incluye antes que GLFW
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
 #include "common/resource_manager.h"
 #include "graficos/shader.h"
-#include "graficos/mesh.h"
+#include "mundo/camera_system.h"
+#include "mundo/scene.h"
+#include "graficos/renderer.h"
 
 
 int main()
@@ -64,25 +65,20 @@ int main()
     // porque cada funcion gl es un puntero que GLAD llena al cargarse y si glad no está cargado y llamás ponele glCreateBuffers, el puntero está vacio.
     int exit_code = 0;
     {
-        Shader solid_shader;
-        if (!solid_shader.compile_from_source(solid_source.vs, solid_source.fs)){// osea si no se puede compilar (devuelve false)
+
+        Renderer renderer;
+        if (!renderer.init(solid_source)) {
             exit_code = 1;
-        } 
-
-        // vamos a tener 5 mallas, uno para cada material del avión.
-        // la clave es el material, el valor es la malla.
-        std::map<std::string, Mesh> aircraft_meshes;
-
-        // recorremos el modelo. En cada vuelta name es el nombre del material y mesh_data son sus datos en RAM.
-        for (const auto& [name, mesh_data] : aircraft_model) {
-            // aircraft_meshes[name] crea una Mesh vacía con ese nombre y devuelve una referencia a ella.
-            // load sube los datos a la placa en esa misma malla, sin copiarla ni moverla.
-            aircraft_meshes[name].load(mesh_data);
         }
+
+        Scene scene;
+        scene.load(aircraft_model);
+
+        CameraSystem camera(800, 600); //armamos la relación de aspecto de la cámara 800x600 lo mismo que usamos en glfwCreateWindow
 
         // Bucle principal, se repite hasta que se cierra la ventana
         while (exit_code == 0   &&  !glfwWindowShouldClose(window)) {
-            glClear(GL_COLOR_BUFFER_BIT);
+            renderer.draw(scene, camera.data());
             glfwSwapBuffers(window);
             glfwPollEvents();
         }

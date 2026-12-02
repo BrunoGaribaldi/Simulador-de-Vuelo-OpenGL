@@ -127,3 +127,13 @@ bool Shader::compile_from_source(const std::string& vs, const std::string& fs){
     id_ = program;
     return true;
 }
+
+
+void Shader::set_uniform(const std::string& name, const glm::mat4& m) const{
+    const int loc = glGetUniformLocation(id_, name.c_str()); //preguntamos al shader identificado por id_ qué número tiene el uniform con ese nombre.
+    glProgramUniformMatrix4fv(id_, loc, 1, GL_FALSE, &m[0][0]);   // Cargamos la matriz en la ubicación que nos devuelve el shader.
+                                                                  // id_ es el shader. osea es el programa acordate que los shaders los terminamos borrando, nos quedamos con el compilado.
+                                                                  // loc es la ubicación
+                                                                  // 1 es la cantidad de matrices. Mandamos una sola.
+                                                                  // &m[0][0] es la dirección del primer número de la matriz para que pueda recorrerla.
+}
