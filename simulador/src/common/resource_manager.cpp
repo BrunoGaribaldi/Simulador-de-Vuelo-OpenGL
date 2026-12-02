@@ -4,10 +4,30 @@
 #include <sstream>
 #include <vector>
 
+
+std::string read_text_file(const std::string& path){
+    std::ifstream file(path);
+
+    if (!file){
+        std::cerr<< "No se pudo abrir el archivo "<< path << "\n";
+        return "";
+    } 
+
+    std::string line; // para recorrer cada línea del archivo.
+    std::string text;
+
+    while(std::getline(file, line)){
+        text += line + "\n"; // fijate que es la misma funcion que usamos en load_model. getline te da la linea completa pero elimina el \n, por eso se lo agregamos.
+    }
+
+    return text;
+
+}
+
+// constructor.
 ResourceManager::ResourceManager(const std::string& assets_root) : assets_root_(assets_root) {}
 
-
-//funcion para cargar un modelo desde un archivo.
+//funcion para cargar un modelo desde un archivo. Por ejemplo el modelo obj del avion.
 const ModelData& ResourceManager::load_model(const std::string& name, const std::string& path){
 
     //revisamos que el modelo ya no este cargado y si lo está lo devolvemos.
@@ -108,4 +128,23 @@ const ModelData& ResourceManager::load_model(const std::string& name, const std:
     }
 
     return model;
+}
+
+
+// funcion para leer los shaders.
+const ShaderSource& ResourceManager::load_shader_source (const std::string& name, const std::string& vs_path, const std::string& fs_path){
+
+    //revisamos que el shader ya no este cargado y si lo está lo devolvemos.
+    if ((shaders_.count(name)) > 0) {
+        return shaders_[name];
+    }
+
+    ShaderSource& source = shaders_[name]; // en el caso de que no lo tengamos creamos la entrada en el map, con un shadersource vacio que vamosa crear ahora.
+
+    source.vs = read_text_file(assets_root_ + "/" + vs_path);
+
+    source.fs = read_text_file(assets_root_ + "/" + fs_path);
+
+    return source;
+
 }

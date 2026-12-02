@@ -4,6 +4,7 @@
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
 #include "common/resource_manager.h"
+#include "graficos/shader.h"
 
 
 int main()
@@ -14,6 +15,12 @@ int main()
     //cargamos el modelo del avión desde ese archivo.
     const ModelData& aircraft_model = resources.load_model("s211", "modelos/s211-v3.obj");
     if (aircraft_model.empty()) {
+        return 1;
+    }
+
+    const ShaderSource& solid_source = resources.load_shader_source("solid", "shaders/solid.vs", "shaders/solid.fs");
+
+    if (solid_source.fs.empty() || solid_source.vs.empty()){
         return 1;
     }
 
@@ -48,15 +55,25 @@ int main()
     // Sincronizar con el monitor
     glfwSwapInterval(1);
 
-    // Bucle principal, se repite hasta que se cierra la ventana
-    while (!glfwWindowShouldClose(window)) {
-        glClear(GL_COLOR_BUFFER_BIT);
-        glfwSwapBuffers(window);
-        glfwPollEvents();
-    }
+    // estas lineas de codigo son clave. Nosotros tenemos que llamar si o si a glfwDestroyWindow y a glfwTerminate al terminar un programa, sea por el motivo que sea.
+    // si la compilación falla, no puedo hacer un return 1 xq terminaria el sistema sin llamar a las funciones esas. Entonces, ahora al bucle principal le agregamos exit_code == 0   && como condicion
+    // para que no entre al bucle si falló la compilación.
+    int exit_code = 0;
+    {
+        Shader solid_shader;
+        if (!solid_shader.compile_from_source(solid_source.vs, solid_source.fs)){// osea si no se puede compilar (devuelve false)
+            exit_code = 1;
+        } 
 
+          // Bucle principal, se repite hasta que se cierra la ventana
+        while (exit_code == 0   &&  !glfwWindowShouldClose(window)) {
+            glClear(GL_COLOR_BUFFER_BIT);
+            glfwSwapBuffers(window);
+            glfwPollEvents();
+        }
+    }
     // Liberar los recursos
     glfwDestroyWindow(window);
     glfwTerminate();
-    return 0;
+    return exit_code; //0 si salió bien, != 0 si la compilación de los shaders falló.
 }
