@@ -8,6 +8,29 @@
 #include "mundo/camera_system.h"
 #include "mundo/scene.h"
 #include "graficos/renderer.h"
+#include "vuelo/input_handler.h"
+
+
+// ancho y alto del framebuffer, en píxeles. Arrancan con el tamaño inicial de la ventana.
+// Son globales, o sea que están afuera de main, para que el callback las pueda escribir y main las pueda leer.
+int g_width = 800;
+int g_height = 600;
+bool g_resized = false;   // bandera. El callback la pone en true y main la vuelve a false cuando aplica el cambio.
+
+// funcion de callback para cuando cambia el tamaño de la ventana. No la llamamos nosotros,
+// la llama GLFW adentro de glfwPollEvents cada vez que cambia el tamaño.
+// window no lo usamos, y [[maybe_unused]] evita que el compilador avise que sobra.
+void framebuffer_size_callback([[maybe_unused]] GLFWwindow* window, int width, int height)
+{
+    // OpenGL pasa a dibujar en todo el rectángulo nuevo.
+    glViewport(0, 0, width, height);
+
+    // anotamos el tamaño nuevo y levantamos la bandera. La cámara está adentro de main y desde acá no se ve,
+    // así que la proyección la recalcula main en el bucle.
+    g_width = width;
+    g_height = height;
+    g_resized = true;
+}
 
 
 int main()
@@ -38,8 +61,8 @@ int main()
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-    //supersampling
-    glfwWindowHint(GLFW_SAMPLES, 16);
+    //multisampling
+    glfwWindowHint(GLFW_SAMPLES, 8);
 
     // Crear la ventana con su contexto de OpenGL
     GLFWwindow* window = glfwCreateWindow(800, 600, "Simulador de vuelo", nullptr, nullptr);
@@ -61,6 +84,10 @@ int main()
     // Sincronizar con el monitor
     glfwSwapInterval(1);
 
+    // registramos el callback. Le pasamos la ventana y el nombre de la función, sin paréntesis,
+    // porque no la llamamos ahora, solo le avisamos a GLFW cuál tiene que llamar cuando cambie el tamaño.
+    glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
+
     // estas lineas de codigo son clave. Nosotros tenemos que llamar si o si a glfwDestroyWindow y a glfwTerminate al terminar un programa, sea por el motivo que sea.
     // si la compilación falla, no puedo hacer un return 1 xq terminaria el sistema sin llamar a las funciones esas. Entonces, ahora al bucle principal le agregamos exit_code == 0   && como condicion
     // para que no entre al bucle si falló la compilación.
@@ -79,11 +106,24 @@ int main()
 
         CameraSystem camera(800, 600); //armamos la relación de aspecto de la cámara 800x600 lo mismo que usamos en glfwCreateWindow
 
+        InputHandler input;
+
         // Bucle principal, se repite hasta que se cierra la ventana
         while (exit_code == 0   &&  !glfwWindowShouldClose(window)) {
-            renderer.draw(scene, camera.data());
-            glfwSwapBuffers(window);
-            glfwPollEvents();
+            glfwPollEvents(); // GLFW procesa los eventos
+
+            // si el callback anotó un tamaño nuevo, le pasamos el tamaño a la cámara para que recalcule la proyección,
+            // y bajamos la bandera para hacerlo una sola vez.
+            if (g_resized) {
+                camera.set_viewport(g_width, g_height);
+                g_resized = false;
+            }
+
+            input.update(window);                                  // leemos el mouse
+            camera.update(glm::vec3(0.0f), input.camera_cmd());    // la cámara suma los deltas
+            renderer.draw(scene, camera.data());                   // dibujamos con la vista nueva
+            glfwSwapBuffers(window);                               // mostramos el cuadro
+
         }
     }
     // Liberar los recursos
