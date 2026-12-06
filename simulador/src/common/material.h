@@ -1,7 +1,7 @@
 #pragma once
 #include <glm/glm.hpp>
 
-// Material de una malla. Son los datos del objeto que usa la fórmula de Phong (10 p. 6 y 7).
+// Material de una malla. Son los datos del objeto que usa la fórmula de Phong .
 // Lo llena Aircraft y lo lee Renderer, que lo manda al shader antes de dibujar cada malla.
 struct Material
 {

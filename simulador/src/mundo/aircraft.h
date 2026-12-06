@@ -32,6 +32,11 @@ public:
         return materials_;
     }
 
+    // devuelve la posición
+    const glm::vec3& position(void) const{
+        return position_;
+    }
+
 private:
 
     // las mallas del avión. La clave es el nombre del material y el valor es su malla.
@@ -42,4 +47,7 @@ private:
 
     //La clave es la misma que la de las mallas, cuidado.
     std::map<std::string, Material> materials_;
+
+    // posicion del avión. arranca en 5mil porque creo que asi viene el fdm apenas arranca.
+    glm::vec3 position_ {0.0f, 5000.0f, 0.0f};
 };

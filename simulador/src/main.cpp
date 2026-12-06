@@ -120,7 +120,8 @@ int main()
             }
 
             input.update(window);                                  // leemos el mouse
-            camera.update(glm::vec3(0.0f), input.camera_cmd());    // la cámara suma los deltas
+            //camera.update(glm::vec3(0.0f), input.camera_cmd());    // la cámara suma los deltas. EL objetivo es 0,0,0 xq pusimos el avión ahi.
+            camera.update(scene.aircraft().position(), input.camera_cmd()); // ahora el objetivo es la posición donde este el avion.
             renderer.draw(scene, camera.data());                   // dibujamos con la vista nueva
             glfwSwapBuffers(window);                               // mostramos el cuadro
 

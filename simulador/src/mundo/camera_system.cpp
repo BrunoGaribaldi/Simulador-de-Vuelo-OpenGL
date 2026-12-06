@@ -20,7 +20,7 @@ void CameraSystem::update(glm::vec3 target, const CameraCommand& cmd){
     pitch_ = std::clamp(pitch_ + cmd.pitch_delta, glm::radians(-85.0f), glm::radians(85.0f)); // al cabeceo lo acotamos entre -85 y 85 xq con la camara justo arriba
                                                                                               //Con la cámara justo arriba, la dirección en la que mira queda paralela a up, el producto vectorial da cero y la matriz se rompe.
 
-    distance_ = std::clamp(distance_ + cmd.dist_delta, 3.0f, 50.0f); // la distancia la acotamos entre 3 y 50. 3 para no meternos dentro del avión y 50 para no pasar el far de 100
+    distance_ = std::clamp(distance_ + cmd.dist_delta, 12.0f, 150.0f); // la distancia la acotamos entre 12 y 150 metros. Con 12 metros no te metes en un avión de 9m y con 150m todavía se ve.
 
     // recorda que eye lo calculabamos como objetivo+d(cosp cosy, sinp, cosp siny)
     // el objetivo es el punto al que mira la camara, en nuestro caso target. d es la distancia, o sea distance_.
@@ -42,6 +42,6 @@ void CameraSystem::set_viewport(int width, int height){
     // al minimizar la ventana el alto puede ser 0, y el aspect dividiría por cero.
     if (height > 0) {
         // perspective(fovy, aspect, near, far)
-        data_.projection = glm::perspective(glm::radians(45.0f), (float)width / height, 0.1f, 100.0f);
+        data_.projection = glm::perspective(glm::radians(45.0f), (float)width / height, 1.0f, 30000.0f); // near a 1 m, lo más lejos posible para la precisión del depth buffer, y far a 30 km, para ver el terreno de 20 km de lado hasta la otra punta en diagonal.
     }
 }

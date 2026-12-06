@@ -30,6 +30,6 @@ private:
     // la órbita. Los ángulos van en radianes y la distancia en unidades del mundo.
     float yaw_ = glm::radians(-60.0f);
     float pitch_ = glm::radians(20.0f);
-    float distance_ = 10.0f;
+    float distance_ = 25.0f;
 
 };

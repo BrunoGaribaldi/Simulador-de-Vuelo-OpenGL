@@ -21,6 +21,11 @@ void Aircraft::load(const ModelData& data){
 
     // En el OBJ la nariz apunta hacia -X y queremos que apunte hacia -Z, el norte de la escena.
     // Para eso giramos -90° alrededor del eje Y. Es negativo porque, mirando desde arriba,
-    // ir de -X a -Z es sentido horario. Partimos de la identidad, así queda solo el giro.
-    model_ = glm::rotate(glm::mat4(1.0f), glm::radians(-90.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+    // ir de -X a -Z es sentido horario.
+    // Matriz modelo. Partimos de la identidad y escribimos trasladar, girar y escalar. Al vértice se le aplica al revés,
+    // primero se escala por 2,4 para pasar a metros, después se gira y al final se lleva a la posición del avión.
+    model_ = glm::mat4(1.0f);
+    model_ = glm::translate(model_, position_);
+    model_ = glm::rotate(model_, glm::radians(-90.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+    model_ = glm::scale(model_, glm::vec3(2.4f));
 }

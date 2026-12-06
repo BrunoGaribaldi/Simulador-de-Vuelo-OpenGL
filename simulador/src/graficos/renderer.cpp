@@ -58,6 +58,25 @@ void Renderer::draw(const Scene& scene, const CameraData& camera) const{
         glBindVertexArray(mesh.vao());
         // cada 3 índices forman un triángulo. count es la cantidad de índices, el tipo es unsigned int
         // y nullptr es el byte del EBO desde donde se empieza a leer, o sea el principio.
+        glDisable(GL_CULL_FACE); // apagamos el culling para el avión. No es un objeto cerrado y se ve el pasto a traves de las tomas de aire.
         glDrawElements(GL_TRIANGLES, mesh.count(), GL_UNSIGNED_INT, nullptr);
     }
+
+    //dibujamos el terreno.
+    const Terrain& terrain = scene.terrain();
+
+    // el terreno tiene su propia matriz de modelo, la que lo centra debajo del avión,
+    // así que hay que mandar la suya y su matriz de normales. Pisan las del avión, que ya se dibujó.`
+    solid_shader_.set_uniform("uModel", terrain.model());
+    solid_shader_.set_uniform("uNormalMatrix", glm::transpose(glm::inverse(glm::mat3(terrain.model()))));
+
+    // su material, un solo verde para todo el terreno.
+    solid_shader_.set_uniform("uKd", terrain.material().kd);
+    solid_shader_.set_uniform("uKs", terrain.material().ks);
+    solid_shader_.set_uniform("uShininess", terrain.material().shininess);
+
+    // igual que con cada malla del avión, activamos su VAO y dibujamos todos sus índices.
+    glBindVertexArray(terrain.mesh().vao());
+    glEnable(GL_CULL_FACE); // para el terreno si prendemos el culling.
+    glDrawElements(GL_TRIANGLES, terrain.mesh().count(), GL_UNSIGNED_INT, nullptr);
 }

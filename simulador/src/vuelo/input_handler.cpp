@@ -5,7 +5,7 @@ void InputHandler::update(GLFWwindow* window){
 
     // sensibilidad. Pasa de píxeles a radianes para el giro, y de píxeles a unidades del mundo para el zoom.
     const float rotate_speed = 0.005f;   // con 628 píxeles se da media vuelta
-    const float zoom_speed = 0.05f;      // con 200 píxeles la cámara se mueve 10 unidades
+    const float zoom_speed = 0.2f;       // lo cambiamos respecto al 0.05 porque sino teniamos que arrastrar mucho. Ahora la distancia está en metros y va de 12 a 150, así que con 200 píxeles la cámara se mueve 40 m.
 
     // POLLING. Le preguntamos a GLFW dónde está el mouse ahora, en píxeles.
     // La y crece hacia abajo, al revés que en OpenGL.

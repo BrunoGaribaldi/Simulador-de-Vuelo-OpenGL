@@ -1,7 +1,7 @@
 #pragma once
 #include "common/mesh_data.h"   // trae ModelData, el modelo del avión en RAM
 #include "mundo/aircraft.h"     // trae Aircraft, el avión de la escena
-
+#include "mundo/terrain.h"
 
 // Scene sabe qué objetos hay en el mundo y es su dueña.
 // Por ahora solo tiene el avión. Más adelante se suman el terreno, el cielo y los checkpoints.
@@ -18,7 +18,12 @@ public:
         return aircraft_;
     }
 
+    const Terrain& terrain(void) const {
+        return terrain_;
+    }
+
 private:
 
     Aircraft aircraft_;   // el avión. Cuando se destruye la escena, se destruyen él y sus mallas.
+    Terrain terrain_;
 };
