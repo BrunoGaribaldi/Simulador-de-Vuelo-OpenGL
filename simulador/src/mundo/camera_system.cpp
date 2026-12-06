@@ -35,6 +35,7 @@ void CameraSystem::update(glm::vec3 target, const CameraCommand& cmd){
     // la cámara orbital siempre mira al objetivo, con la cabeza hacia +Y.
     glm::vec3 up(0.0f, 1.0f, 0.0f);
     data_.view = glm::lookAt(eye, target, up);
+    data_.eye = eye;
 }
 
 void CameraSystem::set_viewport(int width, int height){

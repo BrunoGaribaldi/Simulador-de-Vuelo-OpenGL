@@ -4,6 +4,7 @@
 struct CameraData{
     glm::mat4 view; //matriz vista V
     glm::mat4 projection; //matriz proyección P
+    glm::vec3 eye; //posición de la camara en el mundo
 };
 
 

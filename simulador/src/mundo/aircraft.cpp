@@ -11,6 +11,14 @@ void Aircraft::load(const ModelData& data){
         meshes_[name].load(mesh_data);
     }
 
+    // un material por malla, con la misma clave que meshes_. Los valores son los del archivo .mtl del avión,
+    // en el orden kd, ks y shininess. Lo leemos el .mtl hardcodeamos los valores y chau
+    materials_["acmat_0"] = Material{glm::vec3(1.0f), glm::vec3(0.2f), 16.0f};                        // casi todo el avión
+    materials_["acmat_1"] = Material{glm::vec3(1.0f), glm::vec3(0.5f), 64.0f};                        // marco de la cabina y parte de la deriva
+    materials_["acmat_2"] = Material{glm::vec3(0.547f, 0.566f, 0.596f), glm::vec3(1.0f), 64.0f};      // vidrio de la cabina
+    materials_["acmat_3"] = Material{glm::vec3(0.8f), glm::vec3(0.2f), 16.0f};                        // pieza chica junto a la toma de aire
+    materials_["acmat_4"] = Material{glm::vec3(0.0f), glm::vec3(0.2f), 16.0f};                        // pieza chica atrás
+
     // En el OBJ la nariz apunta hacia -X y queremos que apunte hacia -Z, el norte de la escena.
     // Para eso giramos -90° alrededor del eje Y. Es negativo porque, mirando desde arriba,
     // ir de -X a -Z es sentido horario. Partimos de la identidad, así queda solo el giro.

@@ -4,6 +4,7 @@
 #include <glm/glm.hpp>
 #include "common/mesh_data.h"   // trae ModelData, el modelo en RAM que recibe load
 #include "graficos/mesh.h"      // trae Mesh, una malla ya cargada en la placa
+#include "common/material.h"    // trae Material, el color y el brillo de cada malla
 
 
 // Aircraft es el avión de la escena. Guarda sus mallas, una por material, y su matriz de modelo.
@@ -26,6 +27,11 @@ public:
         return model_;
     }
 
+    //devuelve el material de cada malla.
+    const std::map<std::string, Material>& materials(void) const {
+        return materials_;
+    }
+
 private:
 
     // las mallas del avión. La clave es el nombre del material y el valor es su malla.
@@ -33,4 +39,7 @@ private:
 
     // matriz de modelo. Empieza como identidad, con el 1.0f, y la arma load.
     glm::mat4 model_ {1.0f};
+
+    //La clave es la misma que la de las mallas, cuidado.
+    std::map<std::string, Material> materials_;
 };

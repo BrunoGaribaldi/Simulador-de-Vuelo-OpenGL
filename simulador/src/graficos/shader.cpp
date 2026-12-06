@@ -137,3 +137,19 @@ void Shader::set_uniform(const std::string& name, const glm::mat4& m) const{
                                                                   // 1 es la cantidad de matrices. Mandamos una sola.
                                                                   // &m[0][0] es la dirección del primer número de la matriz para que pueda recorrerla.
 }
+
+
+void Shader::set_uniform(const std::string& name, const glm::mat3& m) const{
+    const int loc = glGetUniformLocation(id_, name.c_str()); 
+    glProgramUniformMatrix3fv(id_, loc, 1, GL_FALSE, &m[0][0]);  
+}
+
+void Shader::set_uniform(const std::string& name, const glm::vec3& v) const{
+    const int loc = glGetUniformLocation(id_, name.c_str()); 
+    glProgramUniform3fv(id_, loc, 1, &v[0]);   
+}
+
+void Shader::set_uniform(const std::string& name, float value) const{
+    const int loc = glGetUniformLocation(id_, name.c_str()); 
+    glProgramUniform1f(id_, loc, value);   
+}

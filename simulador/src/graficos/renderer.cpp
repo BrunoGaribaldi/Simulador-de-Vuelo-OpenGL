@@ -28,12 +28,32 @@ void Renderer::draw(const Scene& scene, const CameraData& camera) const{
     solid_shader_.set_uniform("uView", camera.view);
     solid_shader_.set_uniform("uProjection", camera.projection);
 
+    //phong
+    solid_shader_.set_uniform("uLightDir", glm::normalize(glm::vec3(0.4f, 1.0f, -0.6f)));
+    solid_shader_.set_uniform("uLightColor", glm::vec3(0.8f));
+    solid_shader_.set_uniform("uAmbient", glm::vec3(0.2f));
+    solid_shader_.set_uniform("uEyePos", camera.eye);
+
     // las cinco mallas son del mismo avión, así que comparten la matriz de modelo.
     const Aircraft& aircraft = scene.aircraft();
     solid_shader_.set_uniform("uModel", aircraft.model());
 
+    //matriz de normales
+    glm::mat3 normal_matrix = glm::transpose(glm::inverse(glm::mat3(aircraft.model())));
+    solid_shader_.set_uniform("uNormalMatrix", normal_matrix);
+
+
     // dibujamos cada malla. name no se usa, pero hace falta para desarmar el par del mapa.
     for (const auto& [name, mesh] : aircraft.meshes()) {
+
+        //traemos los materiales de las mallas del avión.
+        const Material& material = aircraft.materials().at(name);
+
+        //cargamos la data de los materiales a los shaders.
+        solid_shader_.set_uniform("uKd", material.kd);
+        solid_shader_.set_uniform("uKs", material.ks);
+        solid_shader_.set_uniform("uShininess", material.shininess);
+
         // activamos el VAO de esta malla, que sabe dónde están sus vértices y sus índices.
         glBindVertexArray(mesh.vao());
         // cada 3 índices forman un triángulo. count es la cantidad de índices, el tipo es unsigned int

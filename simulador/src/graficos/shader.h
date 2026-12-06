@@ -32,6 +32,15 @@ public:
     //name es el nombre del uniform, m es la matriz de transformación que vamos a usar (mvp)
     void set_uniform(const std::string& name, const glm::mat4& m) const;
 
+    //para la matriz de normales.
+    void set_uniform(const std::string& name, const glm::mat3& m) const;
+
+    // mandamos colores, dirección del sol y posición de la camara.
+    void set_uniform(const std::string& name, const glm::vec3& v) const;
+
+    //para el brillo, el ns de la fórmula.
+    void set_uniform(const std::string& name, float value) const;
+
 
 private:
     unsigned int id_ {0U};                        // un entero, no cuatro
