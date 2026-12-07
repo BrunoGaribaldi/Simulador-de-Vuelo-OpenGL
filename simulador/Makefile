@@ -2,12 +2,16 @@
 GLAD_DIR = third_party/glad
 include $(GLAD_DIR)/glad.mk
 
+# Datos de DLFDM, la física de la cátedra. dlfdm.mk define DLFDM_INC_DIRS y DLFDM_LIB_DIRS
+DLFDM_DIR = third_party/dlfdm
+include $(DLFDM_DIR)/dlfdm.mk
+
 # Carpetas donde se buscan los headers
-INC_DIRS = src $(GLAD_INC_DIRS)
+INC_DIRS = src $(GLAD_INC_DIRS) $(DLFDM_INC_DIRS)
 
 # Carpetas con código para compilar. No se revisan las subcarpetas,
 # así que cada una se tiene que agregar a esta lista
-LIB_DIRS = src src/common src/graficos src/mundo src/vuelo $(GLAD_LIB_DIRS)
+LIB_DIRS = src src/common src/graficos src/mundo src/vuelo $(GLAD_LIB_DIRS) $(DLFDM_LIB_DIRS)
 
 # Opciones de compilación y bibliotecas. Con -MMD -MP, el compilador
 # anota en archivos .d qué headers usa cada archivo de código
