@@ -67,8 +67,8 @@ void Renderer::draw(const Scene& scene, const CameraData& camera) const{
 
     // el terreno tiene su propia matriz de modelo, la que lo centra debajo del avión,
     // así que hay que mandar la suya y su matriz de normales. Pisan las del avión, que ya se dibujó.`
-    solid_shader_.set_uniform("uModel", terrain.model());
-    solid_shader_.set_uniform("uNormalMatrix", glm::transpose(glm::inverse(glm::mat3(terrain.model()))));
+    //solid_shader_.set_uniform("uModel", terrain.model());
+    //solid_shader_.set_uniform("uNormalMatrix", glm::transpose(glm::inverse(glm::mat3(terrain.model()))));
 
     // su material, un solo verde para todo el terreno.
     solid_shader_.set_uniform("uKd", terrain.material().kd);
@@ -78,5 +78,12 @@ void Renderer::draw(const Scene& scene, const CameraData& camera) const{
     // igual que con cada malla del avión, activamos su VAO y dibujamos todos sus índices.
     glBindVertexArray(terrain.mesh().vao());
     glEnable(GL_CULL_FACE); // para el terreno si prendemos el culling.
-    glDrawElements(GL_TRIANGLES, terrain.mesh().count(), GL_UNSIGNED_INT, nullptr);
+
+    //recorremos las matrices modelo del terreno.
+    for (const glm::mat4& model : terrain.models()) {
+        solid_shader_.set_uniform("uModel", model);
+        solid_shader_.set_uniform("uNormalMatrix", glm::transpose(glm::inverse(glm::mat3(model))));
+        glDrawElements(GL_TRIANGLES, terrain.mesh().count(), GL_UNSIGNED_INT, nullptr);
+    }
+    
 }

@@ -1,13 +1,15 @@
 #include "mundo/terrain.h"
 #include <glm/gtc/matrix_transform.hpp>   // trae glm::translate
 #include <cmath>
+#include <iostream>
+#include <string>
 
 float terrain_height(float x, float z){
     const float two_pi = 6.2831853f;
     float h = 3750.0f; // la altura del medio de la meseta.
-    h += 450.0f * std::sin(x * two_pi / 5000.0f) * std::cos(z * two_pi / 6000.0f); // onda grande para las montañas
-    h += 200.0f * std::sin(x * two_pi / 1700.0f + 1.0f) * std::sin(z * two_pi / 2100.0f); // onda mediana para las colinas encima de las montañas
-    h += 80.0f * std::sin(x * two_pi / 900.0f + 2.0f) * std::cos(z * two_pi / 1300.0f); // onda chica para detalle.
+    h += 450.0f * std::sin(x * two_pi / 5000.0f) * std::cos(z * two_pi / 4000.0f); // onda grande para las montañas
+    h += 200.0f * std::sin(x * two_pi / 2000.0f + 1.0f) * std::sin(z * two_pi / 2500.0f); // onda mediana para las colinas encima de las montañas
+    h += 80.0f * std::sin(x * two_pi / 1000.0f + 2.0f) * std::cos(z * two_pi / 1250.0f); // onda chica para detalle.
     return h;
 }
 
@@ -83,6 +85,23 @@ void Terrain::load(void){
         data.vertices[i2].normal += n;
     }
 
+    //una vez que tenemos la malla, antes de normalizar agregamos 2 for.
+    // estos for lo que hacen es pegar las costuras de los bordes de las mallas cuando hacemos la grilla de 3x3 de mallas para que el terreno nunca se acabe.
+
+    // pegamos los vertices de los bordes laterales. Pegamos el borde 0 con el borde N.
+    for (unsigned int i = 0; i <= N; i++) {
+        glm::vec3 sum = data.vertices[i * row].normal + data.vertices[i * row + N].normal;
+        data.vertices[i * row].normal = sum;
+        data.vertices[i * row + N].normal = sum;
+    }
+
+    //pegamos los vertices de los bordes frontales y traseros. Pegamos la fila 0 con la fila N.
+    for (unsigned int j = 0; j <= N; j++) {
+        glm::vec3 sum = data.vertices[j].normal + data.vertices[N * row + j].normal;
+        data.vertices[j].normal = sum;
+        data.vertices[N * row + j].normal = sum;
+    }
+
     // después normalizamos cada suma. Queda de largo 1 y apunta en la dirección promedio.
     // El & hace que v sea el vértice de la lista y no una copia, así el cambio queda guardado.
     for (Vertex& v : data.vertices) {
@@ -97,6 +116,24 @@ void Terrain::load(void){
 
     // la grilla va de (0, 0) a (20000, 20000). La corremos la mitad del lado en X y en Z
     // para que quede centrada debajo del avión, que está en x = 0 y z = 0.
-    const float half = N * spacing / 2.0f;
-    model_ = glm::translate(glm::mat4(1.0f), glm::vec3(-half, 0.0f, -half));
+
+    tile_size_ = N * spacing; // guarda el lado de la baldosa. 20000m.
+
+    update(glm::vec3(0.0f)); // arma las 9 matrices con el avión en el origen.
+}
+
+void Terrain::update(const glm::vec3& center){
+    // en qué baldosa está el avión
+    int a = (int)std::floor((center.x + tile_size_ / 2.0f) / tile_size_);
+    int b = (int)std::floor((center.z + tile_size_ / 2.0f) / tile_size_);
+    std::cout<<"Esto es a "<<a<<" Esto es b "<<b<< std::endl;
+
+    // las 9 baldosas, la del avión y las 8 de alrededor
+    models_.clear();
+    for (int i = -1; i <= 1; i++) {
+        for (int j = -1; j <= 1; j++) {
+            glm::vec3 offset((a + i) * tile_size_ - tile_size_ / 2.0f, 0.0f, (b + j) * tile_size_ - tile_size_ / 2.0f);
+            models_.push_back(glm::translate(glm::mat4(1.0f), offset));
+        }
+    }
 }

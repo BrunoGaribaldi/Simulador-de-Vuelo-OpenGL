@@ -2,7 +2,7 @@
 #include <glm/glm.hpp>
 #include "graficos/mesh.h"      // trae Mesh, la malla del terreno en la placa
 #include "common/material.h"    // trae Material, el color del terreno
-
+#include <vector>
 
 // Terrain es el piso del mundo. Arma su malla con código, una grilla de N x N celdas,
 // y guarda su material y su matriz de modelo. No dibuja. Renderer lo lee para dibujarlo.
@@ -24,13 +24,28 @@ public:
     }
 
     // devuelve la matriz de modelo, que Renderer le va a mandar al shader como uModel.
-    const glm::mat4& model(void) const {
+    /* const glm::mat4& model(void) const {
         return model_;
-    }
+    } */
+
+    void update(const glm::vec3& center); 
+
+    //devuelve la lista con las matrices modelo, ahora tenemos 3x3 mallas, a partir de una sola cargada en memoria.
+    const std::vector<glm::mat4>& models(void) const{
+        return models_;
+    };
+
 
 private:
 
     Mesh mesh_;              // una sola malla, porque el terreno es una pieza.
     Material material_;      // su color.
-    glm::mat4 model_ {1.0f}; // su matriz de modelo. La arma load para centrar el terreno debajo del avión.
+    //glm::mat4 model_ {1.0f}; // su matriz de modelo. La arma load para centrar el terreno debajo del avión.
+
+    std::vector<glm::mat4> models_; //lista de matrices modelo
+    float tile_size_ {0.0f}; // es el lado de una baldosa en metros. "Tile" es baldosa en inglés. 
+                            //Vale N * spacing, o sea 400 celdas por 50 m, que dan 20.000 m. Es el mismo número que hasta ahora llamábamos "el lado del terreno", porque cada baldosa es una copia entera de la malla.
+                            //load lo calcula una vez, con tile_size_ = N * spacing;
+                            
+
 };
