@@ -6,6 +6,8 @@
 #include "graficos/mesh.h"      // trae Mesh, una malla ya cargada en la placa
 #include "common/material.h"    // trae Material, el color y el brillo de cada malla
 
+#include "common/world_pose.h"
+
 
 // Aircraft es el avión de la escena. Guarda sus mallas, una por material, y su matriz de modelo.
 // Las mallas son la forma del avión y la matriz dice dónde está y hacia dónde mira.
@@ -36,6 +38,9 @@ public:
     const glm::vec3& position(void) const{
         return position_;
     }
+
+
+    void set_pose(const WorldPose& pose);
 
 private:
 

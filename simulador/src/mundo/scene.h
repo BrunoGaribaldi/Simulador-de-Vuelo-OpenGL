@@ -22,6 +22,9 @@ public:
         return terrain_;
     }
 
+    void update(const WorldPose& aircraft_pose); // con eso actualizamos la posición del avion en el mundo con el fdm
+
+
 private:
 
     Aircraft aircraft_;   // el avión. Cuando se destruye la escena, se destruyen él y sus mallas.

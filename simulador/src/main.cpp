@@ -9,7 +9,10 @@
 #include "mundo/scene.h"
 #include "graficos/renderer.h"
 #include "vuelo/input_handler.h"
-
+#include <algorithm>                              // std::min
+#include <dlfdm/fdmsolver.h>                      // el FDM
+#include <dlfdm/models/aircraft/jettrainer.h>     // el avión de la cátedra y su equilibrio
+#include "vuelo/flight_conversion.h"
 
 // ancho y alto del framebuffer, en píxeles. Arrancan con el tamaño inicial de la ventana.
 // Son globales, o sea que están afuera de main, para que el callback las pueda escribir y main las pueda leer.
@@ -108,6 +111,21 @@ int main()
 
         InputHandler input;
 
+        // crea FDM con los datos del avión (masa, alas, motor y avanza 1/120s)
+        dlfdm::FDMSolver fdm(dlfdm::jettrainer::load_model());
+
+        //punto de equilibrio kISA5000TAS150 -> avión volando recto nivelado a 5000m y 150ms
+        dlfdm::TrimPoint trim = dlfdm::jettrainer::get_trim_condition(dlfdm::jettrainer::TrimCondition::kISA5000TAS150);
+
+        //cargamos estado en FDM
+        fdm.setState(trim.state);
+        // los mandos de equilibrio van a InputHandler, junto con el estado que cargamos en el FDM (07 p. 20).
+        input.set_controls(trim.controls);
+
+        const double step = 1.0 / 120.0;        // frecuencia, 8,33ms
+        double previous_time = glfwGetTime();   // el reloj en el cuadro anterior. devuelve los segundos que pasaron desde que arrancó GLFW, con decimales.
+        double accumulator = 0.0;               
+
         // Bucle principal, se repite hasta que se cierra la ventana
         while (exit_code == 0   &&  !glfwWindowShouldClose(window)) {
             glfwPollEvents(); // GLFW procesa los eventos
@@ -119,7 +137,22 @@ int main()
                 g_resized = false;
             }
 
-            input.update(window);                                  // leemos el mouse
+
+            //fdm
+            double now = glfwGetTime();
+            double frame_dt = now - previous_time;      // cuánto tiempo real pasó desde el cuadro anterior
+            previous_time = now;
+            input.update(window, (float)frame_dt);   // leemos el mouse y el teclado.
+            accumulator += std::min(frame_dt, 0.25);    // a la alcancía, con el tope de 0,25 s
+            while (accumulator >= step) {               // mientras alcance para un paso
+                fdm.update(input.controls());                   // un paso del FDM, de 8,33 ms
+                accumulator -= step;
+            }
+            //
+
+            // actualizamos la pose del avion con el fdm
+            scene.update(to_world(fdm.getState()));
+
             //camera.update(glm::vec3(0.0f), input.camera_cmd());    // la cámara suma los deltas. EL objetivo es 0,0,0 xq pusimos el avión ahi.
             camera.update(scene.aircraft().position(), input.camera_cmd()); // ahora el objetivo es la posición donde este el avion.
             renderer.draw(scene, camera.data());                   // dibujamos con la vista nueva

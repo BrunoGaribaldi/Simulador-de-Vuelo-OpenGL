@@ -7,3 +7,8 @@ void Scene::load(const ModelData& aircraft_model){
     aircraft_.load(aircraft_model);
     terrain_.load();
 }
+
+//scene recibe WorldPose y se la pasa al avión. 
+void Scene::update(const WorldPose& aircraft_pose){
+    aircraft_.set_pose(aircraft_pose);
+}
