@@ -46,6 +46,11 @@ void Renderer::draw(const Scene& scene, const CameraData& camera) const{
     // dibujamos cada malla. name no se usa, pero hace falta para desarmar el par del mapa.
     for (const auto& [name, mesh] : aircraft.meshes()) {
 
+        // si la camara es la de cabina, no dibujamos el vidrio, acmat_2
+        if (name == "acmat_2" && !camera.draw_canopy){
+            continue;
+        }
+
         //traemos los materiales de las mallas del avión.
         const Material& material = aircraft.materials().at(name);
 

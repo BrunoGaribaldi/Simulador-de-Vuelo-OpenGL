@@ -126,7 +126,7 @@ void Terrain::update(const glm::vec3& center){
     // en qué baldosa está el avión
     int a = (int)std::floor((center.x + tile_size_ / 2.0f) / tile_size_);
     int b = (int)std::floor((center.z + tile_size_ / 2.0f) / tile_size_);
-    std::cout<<"Esto es a "<<a<<" Esto es b "<<b<< std::endl;
+   
 
     // las 9 baldosas, la del avión y las 8 de alrededor
     models_.clear();

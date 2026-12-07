@@ -19,7 +19,7 @@
 int g_width = 800;
 int g_height = 600;
 bool g_resized = false;   // bandera. El callback la pone en true y main la vuelve a false cuando aplica el cambio.
-
+bool g_switch_camera = false;
 // funcion de callback para cuando cambia el tamaño de la ventana. No la llamamos nosotros,
 // la llama GLFW adentro de glfwPollEvents cada vez que cambia el tamaño.
 // window no lo usamos, y [[maybe_unused]] evita que el compilador avise que sobra.
@@ -33,6 +33,14 @@ void framebuffer_size_callback([[maybe_unused]] GLFWwindow* window, int width, i
     g_width = width;
     g_height = height;
     g_resized = true;
+}
+
+//calback para la camara. Tecla C.
+void key_callback(GLFWwindow* window, int key, [[maybe_unused]]  int scancode, [[maybe_unused]]  int action, [[maybe_unused]] int mods){
+    
+    if (key == GLFW_KEY_C && action == GLFW_PRESS){
+        g_switch_camera = true;
+    }
 }
 
 
@@ -90,6 +98,9 @@ int main()
     // registramos el callback. Le pasamos la ventana y el nombre de la función, sin paréntesis,
     // porque no la llamamos ahora, solo le avisamos a GLFW cuál tiene que llamar cuando cambie el tamaño.
     glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
+
+    //calback para la camara.
+    glfwSetKeyCallback(window, key_callback);
 
     // estas lineas de codigo son clave. Nosotros tenemos que llamar si o si a glfwDestroyWindow y a glfwTerminate al terminar un programa, sea por el motivo que sea.
     // si la compilación falla, no puedo hacer un return 1 xq terminaria el sistema sin llamar a las funciones esas. Entonces, ahora al bucle principal le agregamos exit_code == 0   && como condicion
@@ -154,7 +165,13 @@ int main()
             scene.update(to_world(fdm.getState()));
 
             //camera.update(glm::vec3(0.0f), input.camera_cmd());    // la cámara suma los deltas. EL objetivo es 0,0,0 xq pusimos el avión ahi.
-            camera.update(scene.aircraft().position(), input.camera_cmd()); // ahora el objetivo es la posición donde este el avion.
+            //camera.update(scene.aircraft().position(), input.camera_cmd()); // ahora el objetivo es la posición donde este el avion.
+
+            if (g_switch_camera){
+                camera.next_mode();
+                g_switch_camera = false;
+            }
+            camera.update(scene.aircraft().model(), input.camera_cmd()); // le tenemos que pasar el modelo completo a la camara para que pueda situarse la camara de la cabina y de atras.
             renderer.draw(scene, camera.data());                   // dibujamos con la vista nueva
             glfwSwapBuffers(window);                               // mostramos el cuadro
 
