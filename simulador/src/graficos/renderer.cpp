@@ -26,6 +26,40 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
 
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+     //dibujamos el cielo
+    //activamos el shader.
+    sky_shader_.use();
+
+    //la vista sin traslación
+    sky_shader_.set_uniform("uView", glm::mat4(glm::mat3(camera.view)));
+
+    //proyección
+    sky_shader_.set_uniform("uProjection", camera.projection);
+
+    //
+    sky_shader_.set_uniform("uFogColor", fog_color);
+
+    //textura en unidad 0
+    glBindTextureUnit(0, scene.sky_texture().id());
+
+
+    // la malla de los cubos. Reutilizamos la de los checkpoints total ya la tenemos cargada.
+    glBindVertexArray(scene.checkpoint_mesh().vao());
+
+
+    //apagamos el culling face porque el cubo lo vemos desde adentro. 
+    //sus caras van en sentido antihorario vistas desde afuera asi que desde adentro son caras de atras.
+    glDisable(GL_CULL_FACE);
+
+    //test de profundidad.
+    glDepthFunc(GL_LEQUAL);
+
+    //dibujamos
+    glDrawElements(GL_TRIANGLES, scene.checkpoint_mesh().count(), GL_UNSIGNED_INT, nullptr);
+
+    //volvemos al test de antes.
+    glDepthFunc(GL_LESS);
+
     // activamos el programa. glDrawElements dibuja con el programa que esté activo.
     solid_shader_.use();
 
@@ -69,6 +103,7 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
         solid_shader_.set_uniform("uKd", material.kd);
         solid_shader_.set_uniform("uKs", material.ks);
         solid_shader_.set_uniform("uShininess", material.shininess);
+        solid_shader_.set_uniform("uReflect", material.reflectivity); // reflectividad de la cabina
 
         // activamos el VAO de esta malla, que sabe dónde están sus vértices y sus índices.
         glBindVertexArray(mesh.vao());
@@ -90,6 +125,7 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
     solid_shader_.set_uniform("uKd", terrain.material().kd);
     solid_shader_.set_uniform("uKs", terrain.material().ks);
     solid_shader_.set_uniform("uShininess", terrain.material().shininess);
+    solid_shader_.set_uniform("uReflect", 0.0f);
 
     glBindTextureUnit(1, terrain.texture().id());
     solid_shader_.set_uniform("uUseTexture", 1.0f); // para el terreno si
@@ -131,39 +167,7 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
         glDrawElements(GL_TRIANGLES, scene.checkpoint_mesh().count(), GL_UNSIGNED_INT, nullptr);
     }
 
-    //dibujamos el cielo
-    //activamos el shader.
-    sky_shader_.use();
-
-    //la vista sin traslación
-    sky_shader_.set_uniform("uView", glm::mat4(glm::mat3(camera.view)));
-
-    //proyección
-    sky_shader_.set_uniform("uProjection", camera.projection);
-
-    //
-    sky_shader_.set_uniform("uFogColor", fog_color);
-
-    //textura en unidad 0
-    glBindTextureUnit(0, scene.sky_texture().id());
-
-
-    // la malla de los cubos. Reutilizamos la de los checkpoints total ya la tenemos cargada.
-    glBindVertexArray(scene.checkpoint_mesh().vao());
-
-
-    //apagamos el culling face porque el cubo lo vemos desde adentro. 
-    //sus caras van en sentido antihorario vistas desde afuera asi que desde adentro son caras de atras.
-    glDisable(GL_CULL_FACE);
-
-    //test de profundidad.
-    glDepthFunc(GL_LEQUAL);
-
-    //dibujamos
-    glDrawElements(GL_TRIANGLES, scene.checkpoint_mesh().count(), GL_UNSIGNED_INT, nullptr);
-
-    //volvemos al test de antes.
-    glDepthFunc(GL_LESS);
+   
 
     
 }

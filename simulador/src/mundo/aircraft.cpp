@@ -40,11 +40,11 @@ void Aircraft::load(const ModelData& data){
 
     // un material por malla, con la misma clave que meshes_. Los valores son los del archivo .mtl del avión,
     // en el orden kd, ks y shininess. Lo leemos el .mtl hardcodeamos los valores y chau
-    materials_["acmat_0"] = Material{glm::vec3(1.0f), glm::vec3(0.2f), 16.0f};                        // casi todo el avión
-    materials_["acmat_1"] = Material{glm::vec3(1.0f), glm::vec3(0.5f), 64.0f};                        // marco de la cabina y parte de la deriva
-    materials_["acmat_2"] = Material{glm::vec3(0.547f, 0.566f, 0.596f), glm::vec3(1.0f), 64.0f};      // vidrio de la cabina
-    materials_["acmat_3"] = Material{glm::vec3(0.8f), glm::vec3(0.2f), 16.0f};                        // pieza chica junto a la toma de aire
-    materials_["acmat_4"] = Material{glm::vec3(0.0f), glm::vec3(0.2f), 16.0f};                        // pieza chica atrás
+    materials_["acmat_0"] = Material{glm::vec3(1.0f), glm::vec3(0.2f), 16.0f};                              // casi todo el avión
+    materials_["acmat_1"] = Material{glm::vec3(1.0f), glm::vec3(0.5f), 64.0f};                              // marco de la cabina y parte de la deriva
+    materials_["acmat_2"] = Material{glm::vec3(1.0f, 0.62f, 0.15f), glm::vec3(1.0f, 0.8f, 0.4f), 64.0f, 0.6f};      // vidrio de la cabina, le agregamos la reflectividad y la pintamos naranja
+    materials_["acmat_3"] = Material{glm::vec3(0.8f), glm::vec3(0.2f), 16.0f};                              // pieza chica junto a la toma de aire
+    materials_["acmat_4"] = Material{glm::vec3(0.0f), glm::vec3(0.2f), 16.0f};                              // pieza chica atrás
 
     set_pose(WorldPose{glm::vec3(0.0f, 5000.0f, 0.0f), 0.0f, 0.0f, 0.0f}); // cargamos por primera vez la pose Así el avión arranca donde arranca el FDM, que en OpenGL es (0, 5000, 0).
 }

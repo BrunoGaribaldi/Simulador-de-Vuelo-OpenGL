@@ -12,6 +12,9 @@ out vec4 FragColor;
 uniform float uUseTexture; 
 layout (binding = 1) uniform sampler2D uTexture; // va en la 1 porque la 0 pusimos el skybox.
 
+uniform float uReflect; // cuanto refleja la malla. Vidrio del avión.
+layout (binding = 0) uniform samplerCube uSky; //necesitamos el cubemap del cielo para reflejarlo en la cabina.
+
 
 //tenemos 7 uniforms que los manda Renderer y valen lo mismo para todos los fragmentos de una malla.
 
@@ -59,8 +62,12 @@ void main()
 
     vec3 color = phong(vPos, N, kd);
 
+    vec3 V = normalize(uEyePos - vPos);
+    vec3 R = reflect(-V, N);
+
     float d = length(vPos - uEyePos); // distancia d para neblina.
     float f = 1.0 - exp(-d/uFogVisibility);
+    color = mix(color, texture(uSky, R).rgb, uReflect);
 
     color = mix(color, uFogColor, f); // f=0 da color. con f = 1 da uFogColor. Al medio mezcla. 
     FragColor = vec4(color, 1.0);
