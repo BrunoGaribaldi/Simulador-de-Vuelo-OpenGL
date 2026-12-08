@@ -22,7 +22,9 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
     //este es el promedio de la fila del horizonte de las 4 caras laterales.
     //se recomienda calcularlo en cpu, pero da (0,76, 0,81, 0,89). Es más simple escribir ese número que programar el promedio, 
     //y como las imágenes no cambian, da lo mismo
-    const glm::vec3 fog_color(0.76f, 0.81f, 0.89f);
+    //const glm::vec3 fog_color(0.76f, 0.81f, 0.89f); //NEBLINA DE DIA
+    const glm::vec3 fog_color = glm::vec3(0.76f, 0.81f, 0.89f) * glm::vec3(0.10f, 0.12f, 0.22f); //NEBLINA DE NOCHE
+
 
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -36,8 +38,10 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
     //phong
     //la dirección del sol la cambiamos respecto a la etapa 3 para que coincida con el cielo y el sombreado quede coherente con el mismo.
     solid_shader_.set_uniform("uLightDir", glm::normalize(glm::vec3(-0.71, 0.56, 0.42)));
-    solid_shader_.set_uniform("uLightColor", glm::vec3(0.8f));
-    solid_shader_.set_uniform("uAmbient", glm::vec3(0.2f));
+    //solid_shader_.set_uniform("uLightColor", glm::vec3(0.8f)); //LUZ DEL SOL
+    solid_shader_.set_uniform("uLightColor", glm::vec3(0.22f, 0.25f, 0.35f)); // LUZ DE LUNA
+    //solid_shader_.set_uniform("uAmbient", glm::vec3(0.2f)); //LUZ AMBIENTE DIA
+    solid_shader_.set_uniform("uAmbient", glm::vec3(0.04f, 0.05f, 0.08f)); //LUZ AMBIENTE NOCHE
     solid_shader_.set_uniform("uEyePos", camera.eye);
 
     //neblina
