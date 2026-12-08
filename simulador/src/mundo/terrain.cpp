@@ -1,8 +1,6 @@
 #include "mundo/terrain.h"
 #include <glm/gtc/matrix_transform.hpp>   // trae glm::translate
 #include <cmath>
-#include <iostream>
-#include <string>
 
 float terrain_height(float x, float z){
     const float two_pi = 6.2831853f;
@@ -120,6 +118,7 @@ void Terrain::load(void){
     tile_size_ = N * spacing; // guarda el lado de la baldosa. 20000m.
 
     update(glm::vec3(0.0f)); // arma las 9 matrices con el avión en el origen.
+
 }
 
 void Terrain::update(const glm::vec3& center){

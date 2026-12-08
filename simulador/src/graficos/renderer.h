@@ -3,7 +3,7 @@
 #include "common/camera_data.h"        // trae CameraData, la vista y la proyección
 #include "graficos/shader.h"           // trae Shader, el programa que dibuja
 #include "mundo/scene.h"               // trae Scene, lo que hay que dibujar
-
+#include "common/circuit_state.h"
 
 // Renderer es el único que da la orden de dibujar.
 // Es dueño de los shaders y maneja el estado de OpenGL, como el test de profundidad.
@@ -17,7 +17,7 @@ public:
     bool init(const ShaderSource& solid_source);
 
     // dibuja la escena vista desde la cámara. Se llama una vez por cuadro.
-    void draw(const Scene& scene, const CameraData& camera) const;
+    void draw(const Scene& scene, const CameraData& camera, const CircuitState& circuit) const;
 
 private:
 

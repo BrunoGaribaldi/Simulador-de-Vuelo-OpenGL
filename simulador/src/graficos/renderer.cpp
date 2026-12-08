@@ -1,5 +1,6 @@
 #include "graficos/renderer.h"
 #include <glad/gl.h>
+#include <glm/gtc/matrix_transform.hpp> // me traen glm::translate y glm::scale
 
 
 bool Renderer::init(const ShaderSource& solid_source){
@@ -16,7 +17,7 @@ bool Renderer::init(const ShaderSource& solid_source){
 }
 
 
-void Renderer::draw(const Scene& scene, const CameraData& camera) const{
+void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitState& circuit) const{
 
     // borramos el color y la profundidad del cuadro anterior. Hacen falta los dos bits.
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -89,6 +90,30 @@ void Renderer::draw(const Scene& scene, const CameraData& camera) const{
         solid_shader_.set_uniform("uModel", model);
         solid_shader_.set_uniform("uNormalMatrix", glm::transpose(glm::inverse(glm::mat3(model))));
         glDrawElements(GL_TRIANGLES, terrain.mesh().count(), GL_UNSIGNED_INT, nullptr);
+    }
+
+    //dibujamos el cubo
+    //activo la malla
+    glBindVertexArray(scene.checkpoint_mesh().vao());
+    solid_shader_.set_uniform("uAmbient", glm::vec3(0.8f)); // le subo un poco la luz ambiente para los cubos para que se vean bien.
+    for (unsigned int i = 0; i < circuit.checkpoints.size(); i++){
+
+        glm::vec3 color(0.6f); //color de los que faltan
+
+        if (i < circuit.next){//el checkpoint ya se alcanzó y pasa a verde
+            color = glm::vec3(0.2f, 0.8f, 0.2f);
+        }else if (i == circuit.next){ //es el próximo y pasa a amarillo
+            color = glm::vec3(1.0f, 0.85f, 0.1f); 
+        }
+
+        glm::mat4 model = glm::translate(glm::mat4(1.0f), circuit.checkpoints[i]); // la traslación lo pone en el centro del checkpoint.
+        model = glm::scale(model, glm::vec3(80.0f)); //escalamos a 80
+        solid_shader_.set_uniform("uModel", model);
+        solid_shader_.set_uniform("uNormalMatrix", glm::transpose(glm::inverse(glm::mat3(model))));
+        solid_shader_.set_uniform("uKd", color); 
+        solid_shader_.set_uniform("uKs", glm::vec3(0.0f));
+        solid_shader_.set_uniform("uShininess",1.0f);// 1 xq no queremos brillo
+        glDrawElements(GL_TRIANGLES, scene.checkpoint_mesh().count(), GL_UNSIGNED_INT, nullptr);
     }
     
 }

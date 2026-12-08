@@ -13,6 +13,7 @@
 #include <dlfdm/fdmsolver.h>                      // el FDM
 #include <dlfdm/models/aircraft/jettrainer.h>     // el avión de la cátedra y su equilibrio
 #include "vuelo/flight_conversion.h"
+#include "mundo/game_logic.h"
 
 // ancho y alto del framebuffer, en píxeles. Arrancan con el tamaño inicial de la ventana.
 // Son globales, o sea que están afuera de main, para que el callback las pueda escribir y main las pueda leer.
@@ -120,6 +121,8 @@ int main()
 
         CameraSystem camera(800, 600); //armamos la relación de aspecto de la cámara 800x600 lo mismo que usamos en glfwCreateWindow
 
+        GameLogic game;
+
         InputHandler input;
 
         // crea FDM con los datos del avión (masa, alas, motor y avanza 1/120s)
@@ -164,6 +167,10 @@ int main()
             // actualizamos la pose del avion con el fdm
             scene.update(to_world(fdm.getState()));
 
+            //le pasamos la posición del avion que scene.update acaba de actualizar. 
+            //Va antes de la cámara y del dibujo para que, cuando en el paso pintemos los cubos, el color ya corresponda a este cuadro.
+            game.update(scene.aircraft().position());
+
             //camera.update(glm::vec3(0.0f), input.camera_cmd());    // la cámara suma los deltas. EL objetivo es 0,0,0 xq pusimos el avión ahi.
             //camera.update(scene.aircraft().position(), input.camera_cmd()); // ahora el objetivo es la posición donde este el avion.
 
@@ -172,7 +179,7 @@ int main()
                 g_switch_camera = false;
             }
             camera.update(scene.aircraft().model(), input.camera_cmd()); // le tenemos que pasar el modelo completo a la camara para que pueda situarse la camara de la cabina y de atras.
-            renderer.draw(scene, camera.data());                   // dibujamos con la vista nueva
+            renderer.draw(scene, camera.data(), game.state());                   // dibujamos con la vista nueva
             glfwSwapBuffers(window);                               // mostramos el cuadro
 
         }

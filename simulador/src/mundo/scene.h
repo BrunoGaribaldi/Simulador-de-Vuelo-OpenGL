@@ -2,6 +2,7 @@
 #include "common/mesh_data.h"   // trae ModelData, el modelo del avión en RAM
 #include "mundo/aircraft.h"     // trae Aircraft, el avión de la escena
 #include "mundo/terrain.h"
+#include "graficos/mesh.h"
 
 // Scene sabe qué objetos hay en el mundo y es su dueña.
 // Por ahora solo tiene el avión. Más adelante se suman el terreno, el cielo y los checkpoints.
@@ -24,9 +25,14 @@ public:
 
     void update(const WorldPose& aircraft_pose); // con eso actualizamos la posición del avion en el mundo con el fdm
 
+    const Mesh& checkpoint_mesh(void) const{
+        return checkpoint_mesh_; 
+    }
+
 
 private:
 
     Aircraft aircraft_;   // el avión. Cuando se destruye la escena, se destruyen él y sus mallas.
     Terrain terrain_;
+    Mesh checkpoint_mesh_;
 };
