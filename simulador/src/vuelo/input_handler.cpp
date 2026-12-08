@@ -55,9 +55,9 @@ void InputHandler::update(GLFWwindow* window, float dt){
 
     // velocidad con la que la palanca y los pedales vuelven al centro, el doble de lo que se mueven.
     // Es como el resorte de una palanca real. Esto no está en las slides, lo agregamos para poder manejar con teclado.
-    const float elevator_return = 0.1f;  // rad/s
-    const float aileron_return = 0.1f;   // rad/s
-    const float rudder_return = 0.2f;    // rad/s
+    const float elevator_return = 1.1f;  // rad/s
+    const float aileron_return = 1.1f;   // rad/s
+    const float rudder_return = 1.2f;    // rad/s
 
     // Es polling, igual que glfwGetMouseButton, y devuelve GLFW_PRESS si la tecla está apretada
 

@@ -6,8 +6,11 @@ include $(GLAD_DIR)/glad.mk
 DLFDM_DIR = third_party/dlfdm
 include $(DLFDM_DIR)/dlfdm.mk
 
+# stb_image, para leer las imágenes. Es un solo header, así que solo se suma a los includes
+STB_DIR = third_party/stb
+
 # Carpetas donde se buscan los headers
-INC_DIRS = src $(GLAD_INC_DIRS) $(DLFDM_INC_DIRS)
+INC_DIRS = src $(GLAD_INC_DIRS) $(DLFDM_INC_DIRS) $(STB_DIR)
 
 # Carpetas con código para compilar. No se revisan las subcarpetas,
 # así que cada una se tiene que agregar a esta lista

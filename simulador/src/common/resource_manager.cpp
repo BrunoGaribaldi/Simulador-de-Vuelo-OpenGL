@@ -4,6 +4,10 @@
 #include <sstream>
 #include <vector>
 
+//para cargar imágenes.
+#define STB_IMAGE_IMPLEMENTATION
+#include <stb_image.h>
+
 
 std::string read_text_file(const std::string& path){
     std::ifstream file(path);
@@ -147,4 +151,29 @@ const ShaderSource& ResourceManager::load_shader_source (const std::string& name
 
     return source;
 
+}
+
+
+ImageData ResourceManager::load_image(const std::string& path, bool flip){
+    ImageData image;
+    std::string full_path = assets_root_ + "/" + path;
+
+    //configuración de la bilbioteca. Si flip es true 1, sino 0
+    stbi_set_flip_vertically_on_load(flip ? 1 : 0);
+
+    int channels;
+    unsigned char* data = stbi_load(full_path.c_str(), &image.width, &image.height, &channels, 4);
+
+    if (data == nullptr){
+        std::cerr<<"No se pudo abrir el archivo de Imágen "<<full_path<<std::endl;
+        return image;
+    }
+
+    // se copian los pixeles al vector.
+    image.pixels.assign(data, data + image.width * image.height * 4);
+
+    //se libera la copia de la biblioteca
+    stbi_image_free(data);
+
+    return image;
 }

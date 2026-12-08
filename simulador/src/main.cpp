@@ -57,6 +57,7 @@ int main()
     }
 
     const ShaderSource& solid_source = resources.load_shader_source("solid", "shaders/solid.vs", "shaders/solid.fs");
+    const ShaderSource& sky_source = resources.load_shader_source("sky", "shaders/sky.vs", "shaders/sky.fs");
 
     if (solid_source.fs.empty() || solid_source.vs.empty()){
         return 1;
@@ -112,12 +113,21 @@ int main()
     {
 
         Renderer renderer;
-        if (!renderer.init(solid_source)) {
+        if (!renderer.init(solid_source,sky_source)) {
             exit_code = 1;
         }
 
+        //para el cielo
+        std::vector<ImageData> sky_faces;
+        sky_faces.push_back(resources.load_image("texturas/cielo/right.png", false));
+        sky_faces.push_back(resources.load_image("texturas/cielo/left.png", false));
+        sky_faces.push_back(resources.load_image("texturas/cielo/top.png", false));
+        sky_faces.push_back(resources.load_image("texturas/cielo/bottom.png", false));
+        sky_faces.push_back(resources.load_image("texturas/cielo/front.png", false));
+        sky_faces.push_back(resources.load_image("texturas/cielo/back.png", false));
+
         Scene scene;
-        scene.load(aircraft_model);
+        scene.load(aircraft_model, sky_faces);
 
         CameraSystem camera(800, 600); //armamos la relación de aspecto de la cámara 800x600 lo mismo que usamos en glfwCreateWindow
 

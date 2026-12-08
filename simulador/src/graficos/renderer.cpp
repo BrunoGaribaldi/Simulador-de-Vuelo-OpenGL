@@ -3,10 +3,10 @@
 #include <glm/gtc/matrix_transform.hpp> // me traen glm::translate y glm::scale
 
 
-bool Renderer::init(const ShaderSource& solid_source){
+bool Renderer::init(const ShaderSource& solid_source, const ShaderSource& sky_source){
 
     // si el shader no compila no podemos dibujar nada, así que avisamos con false.
-    if (!solid_shader_.compile_from_source(solid_source.vs, solid_source.fs)) {
+    if (!solid_shader_.compile_from_source(solid_source.vs, solid_source.fs) || !sky_shader_.compile_from_source(sky_source.vs, sky_source.fs)) {
         return false;
     }
 
@@ -19,7 +19,11 @@ bool Renderer::init(const ShaderSource& solid_source){
 
 void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitState& circuit) const{
 
-    // borramos el color y la profundidad del cuadro anterior. Hacen falta los dos bits.
+    //este es el promedio de la fila del horizonte de las 4 caras laterales.
+    //se recomienda calcularlo en cpu, pero da (0,76, 0,81, 0,89). Es más simple escribir ese número que programar el promedio, 
+    //y como las imágenes no cambian, da lo mismo
+    const glm::vec3 fog_color(0.76f, 0.81f, 0.89f);
+
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     // activamos el programa. glDrawElements dibuja con el programa que esté activo.
@@ -30,10 +34,15 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
     solid_shader_.set_uniform("uProjection", camera.projection);
 
     //phong
-    solid_shader_.set_uniform("uLightDir", glm::normalize(glm::vec3(0.4f, 1.0f, -0.6f)));
+    //la dirección del sol la cambiamos respecto a la etapa 3 para que coincida con el cielo y el sombreado quede coherente con el mismo.
+    solid_shader_.set_uniform("uLightDir", glm::normalize(glm::vec3(-0.71, 0.56, 0.42)));
     solid_shader_.set_uniform("uLightColor", glm::vec3(0.8f));
     solid_shader_.set_uniform("uAmbient", glm::vec3(0.2f));
     solid_shader_.set_uniform("uEyePos", camera.eye);
+
+    //neblina
+    solid_shader_.set_uniform("uFogColor", fog_color);
+    solid_shader_.set_uniform("uFogVisibility", (float)18000.0f);
 
     // las cinco mallas son del mismo avión, así que comparten la matriz de modelo.
     const Aircraft& aircraft = scene.aircraft();
@@ -115,5 +124,40 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
         solid_shader_.set_uniform("uShininess",1.0f);// 1 xq no queremos brillo
         glDrawElements(GL_TRIANGLES, scene.checkpoint_mesh().count(), GL_UNSIGNED_INT, nullptr);
     }
+
+    //dibujamos el cielo
+    //activamos el shader.
+    sky_shader_.use();
+
+    //la vista sin traslación
+    sky_shader_.set_uniform("uView", glm::mat4(glm::mat3(camera.view)));
+
+    //proyección
+    sky_shader_.set_uniform("uProjection", camera.projection);
+
+    //
+    sky_shader_.set_uniform("uFogColor", fog_color);
+
+    //textura en unidad 0
+    glBindTextureUnit(0, scene.sky_texture().id());
+
+
+    // la malla de los cubos. Reutilizamos la de los checkpoints total ya la tenemos cargada.
+    glBindVertexArray(scene.checkpoint_mesh().vao());
+
+
+    //apagamos el culling face porque el cubo lo vemos desde adentro. 
+    //sus caras van en sentido antihorario vistas desde afuera asi que desde adentro son caras de atras.
+    glDisable(GL_CULL_FACE);
+
+    //test de profundidad.
+    glDepthFunc(GL_LEQUAL);
+
+    //dibujamos
+    glDrawElements(GL_TRIANGLES, scene.checkpoint_mesh().count(), GL_UNSIGNED_INT, nullptr);
+
+    //volvemos al test de antes.
+    glDepthFunc(GL_LESS);
+
     
 }

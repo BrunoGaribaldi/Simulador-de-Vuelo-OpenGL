@@ -2,12 +2,13 @@
 #include "common/primitives.h"
 
 
-void Scene::load(const ModelData& aircraft_model){
+void Scene::load(const ModelData& aircraft_model, const std::vector<ImageData>& sky_faces){
 
     // el avión carga sus mallas y arma su matriz de modelo.
     aircraft_.load(aircraft_model);
     terrain_.load();
     checkpoint_mesh_.load(primitives::cube());
+    sky_texture_.load_cubemap(sky_faces);
 }
 
 //scene recibe WorldPose y se la pasa al avión. 

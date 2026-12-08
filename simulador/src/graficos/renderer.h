@@ -14,7 +14,7 @@ public:
 
     // compila el shader y prende el test de profundidad (osea el z-buffer). Se llama una vez, antes del bucle.
     // Devuelve false si el shader no compiló.
-    bool init(const ShaderSource& solid_source);
+    bool init(const ShaderSource& solid_source, const ShaderSource& sky_source);
 
     // dibuja la escena vista desde la cámara. Se llama una vez por cuadro.
     void draw(const Scene& scene, const CameraData& camera, const CircuitState& circuit) const;
@@ -22,4 +22,6 @@ public:
 private:
 
     Shader solid_shader_;   // el shader de los objetos sólidos. Se borra cuando se destruye el Renderer.
+
+    Shader sky_shader_;// los shaders de cielo.
 };

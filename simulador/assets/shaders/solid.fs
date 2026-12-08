@@ -17,6 +17,8 @@ uniform vec3 uKd;           // color del material
 uniform vec3 uKs;           // color del brillo
 uniform float uShininess;   // el exponente ns, qué tan concentrado es el brillo
 
+uniform vec3 uFogColor;         //color de la niebla.
+uniform float uFogVisibility;   //distancia V en metros de la niebla.
 
 vec3 phong(vec3 P, vec3 N){
 
@@ -42,7 +44,14 @@ return ambient + diffuse + specular;
 void main()
 {
     vec3 N = normalize(vNormal);
-    FragColor = vec4(phong(vPos, N), 1.0);
+
+    vec3 color = phong(vPos, N);
+
+    float d = length(vPos - uEyePos); // distancia d para neblina.
+    float f = 1.0 - exp(-d/uFogVisibility);
+
+    color = mix(color, uFogColor, f); // f=0 da color. con f = 1 da uFogColor. Al medio mezcla. 
+    FragColor = vec4(color, 1.0);
 
     //FragColor = vec4(vNormal * 0.5 + 0.5, 1.0); Pintamos con las normales.
 }
