@@ -1,5 +1,6 @@
 #include "graficos/texture.h"
 #include <glad/gl.h>
+#include <cmath>
 
 Texture::~Texture(){
     glDeleteTextures(1, &id_);
@@ -28,5 +29,31 @@ void Texture::load_cubemap(const std::vector<ImageData>& faces){
     glTextureParameteri(id_, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTextureParameteri(id_, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     glTextureParameteri(id_, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+
+}
+
+void Texture::load_2d(const ImageData& image){
+
+    glCreateTextures(GL_TEXTURE_2D , 1, &id_); //1. Creamos. Cambiamos la macro respecto de el cubemap, ahora es un 2d.
+
+    //calculamos la cantidad de niveles del mipmap
+    int levels = (int)std::log2((float)image.width) + 1;
+
+    glTextureStorage2D(id_, levels, GL_RGBA8, image.width, image.height); //2. Reservar.
+
+    glTextureSubImage2D(id_, 0, 0, 0, image.width, image.height, 
+        GL_RGBA, GL_UNSIGNED_BYTE, image.pixels.data()); // 3. Cargamos
+
+    glGenerateTextureMipmap(id_);
+
+    // 4. parametrizar. Para achicar usamos los mipmaps. Promedia dentro de un nivel y también entre los dos niveles
+    // más cercanos, así de lejos no aparecen patrones raros. Para agrandar alcanza con mezclar los 4 vecinos.
+    glTextureParameteri(id_, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTextureParameteri(id_, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+    // el pasto se repite sobre el terreno, así que fuera de [0, 1] la textura vuelve a empezar.
+    // Es una textura 2D, así que solo tiene S y T.
+    glTextureParameteri(id_, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTextureParameteri(id_, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
 }

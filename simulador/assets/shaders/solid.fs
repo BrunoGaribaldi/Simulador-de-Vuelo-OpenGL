@@ -2,9 +2,15 @@
 
 in vec3 vNormal;
 in vec3 vPos;
-
+in vec2 vTexCoords;
 
 out vec4 FragColor;
+
+// este shader lo usamos para dibujar el avión, el terreno, los cubos.
+// el tema es que solo el terreno necesita la textura de pasto.
+// esto me dice 1 para terreno, 0 para lo demas.
+uniform float uUseTexture; 
+layout (binding = 1) uniform sampler2D uTexture; // va en la 1 porque la 0 pusimos el skybox.
 
 
 //tenemos 7 uniforms que los manda Renderer y valen lo mismo para todos los fragmentos de una malla.
@@ -20,32 +26,38 @@ uniform float uShininess;   // el exponente ns, qué tan concentrado es el brill
 uniform vec3 uFogColor;         //color de la niebla.
 uniform float uFogVisibility;   //distancia V en metros de la niebla.
 
-vec3 phong(vec3 P, vec3 N){
+//kd para decidir si usamos el color o la textura.
+vec3 phong(vec3 P, vec3 N, vec3 kd){
 
-vec3 L = normalize(uLightDir);      // hacia el sol
-vec3 V = normalize(uEyePos - P);    // hacia la cámara
+    vec3 L = normalize(uLightDir);      // hacia el sol
+    vec3 V = normalize(uEyePos - P);    // hacia la cámara
 
-float NdotL = max(dot(N, L), 0.0); // producto punto normal y dirección de la luz osea del sol y max x si el sol está atras de la superficie para que no reste.
+    float NdotL = max(dot(N, L), 0.0); // producto punto normal y dirección de la luz osea del sol y max x si el sol está atras de la superficie para que no reste.
 
-vec3 ambient = uAmbient * uKd;
+    vec3 ambient = uAmbient * kd;
 
-vec3 diffuse = uLightColor * uKd * NdotL;
+    vec3 diffuse = uLightColor * kd * NdotL;
 
-vec3 specular = vec3(0.0); //arranca en cero
-if (NdotL > 0.0) { // sólo se calcula si la cara recibe sol, sino queda en cero.
-    vec3 R = reflect(-L, N); // refleja respecto a la normal.
-    specular = uLightColor * uKs * pow(max(dot(R, V), 0.0), uShininess); //max(dot(R, V), 0.0) si el espectador esta del otro lado de la direccion del reflejo.
-}
+    vec3 specular = vec3(0.0); //arranca en cero
+    if (NdotL > 0.0) { // sólo se calcula si la cara recibe sol, sino queda en cero.
+        vec3 R = reflect(-L, N); // refleja respecto a la normal.
+        specular = uLightColor * uKs * pow(max(dot(R, V), 0.0), uShininess); //max(dot(R, V), 0.0) si el espectador esta del otro lado de la direccion del reflejo.
+    }
 
-return ambient + diffuse + specular;
+    return ambient + diffuse + specular;
 }
 
 
 void main()
 {
+    vec3 kd = uKd;
+    if (uUseTexture > 0.5){ // comparamos por 0.5 para evitar errores de redondeo. En teoría es 0 o 1.
+        kd = texture(uTexture, vTexCoords).rgb;
+    }
+
     vec3 N = normalize(vNormal);
 
-    vec3 color = phong(vPos, N);
+    vec3 color = phong(vPos, N, kd);
 
     float d = length(vPos - uEyePos); // distancia d para neblina.
     float f = 1.0 - exp(-d/uFogVisibility);

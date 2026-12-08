@@ -11,7 +11,7 @@ float terrain_height(float x, float z){
     return h;
 }
 
-void Terrain::load(void){
+void Terrain::load(const ImageData& grass){
 
     const unsigned int N = 400;           // celdas por lado
     const float spacing = 50.0f;          // distancia entre vértices, en metros. 400 x 50 = 20 km de lado
@@ -21,6 +21,8 @@ void Terrain::load(void){
     // la malla en RAM, que después sube Mesh a la placa.
     MeshData data;
 
+    const float repeat = 40.0f; // las veces que se repite el pasto en una baldosa.
+
     // los vértices. i recorre las filas y j las columnas.
     // Van hasta <= N porque N celdas por lado necesitan N + 1 vértices por lado.
     for (unsigned int i = 0; i <= N; i++) {
@@ -28,7 +30,12 @@ void Terrain::load(void){
             float x = j * spacing;
             float z = i * spacing;
             // posición, normal en 0 porque la calculamos después de armar los triángulos, y coordenadas de textura en 0 por ahora.
-            data.vertices.push_back(Vertex{glm::vec3(x, terrain_height(x,z), z), glm::vec3(0.0f), glm::vec2(0.0f)});
+            //data.vertices.push_back(Vertex{glm::vec3(x, terrain_height(x,z), z), glm::vec3(0.0f), glm::vec2(0.0f)});
+
+            // a lo anterior le cargamos coordenadas de textura.
+            data.vertices.push_back(Vertex{glm::vec3(x, terrain_height(x,z), z), 
+                                                        glm::vec3(0.0f), 
+                                                        glm::vec2((float)j / N * repeat, (float)i / N * repeat)});
         }
     }
 
@@ -108,6 +115,9 @@ void Terrain::load(void){
 
     // subimos la malla a la placa.
     mesh_.load(data);
+
+    // subimos la textura a la placa.
+    texture_.load_2d(grass);
 
     // un verde apagado, sin brillo, porque el pasto no brilla.
     material_ = Material{glm::vec3(0.35f, 0.45f, 0.25f), glm::vec3(0.0f), 1.0f};

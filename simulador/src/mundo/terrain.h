@@ -3,6 +3,7 @@
 #include "graficos/mesh.h"      // trae Mesh, la malla del terreno en la placa
 #include "common/material.h"    // trae Material, el color del terreno
 #include <vector>
+#include "graficos/texture.h"
 
 // Terrain es el piso del mundo. Arma su malla con código, una grilla de N x N celdas,
 // y guarda su material y su matriz de modelo. No dibuja. Renderer lo lee para dibujarlo.
@@ -11,7 +12,9 @@ class Terrain{
 public:
 
     // arma la grilla, la sube a la placa, elige el material y arma la matriz de modelo.
-    void load(void);
+    //void load(void);
+    //necesitamos que reciba la imágen
+    void load(const ImageData& grass);
 
     // devuelve la malla, que Renderer va a dibujar.
     const Mesh& mesh(void) const {
@@ -35,6 +38,10 @@ public:
         return models_;
     };
 
+    const Texture& texture(void) const{
+        return texture_;
+    }
+
 
 private:
 
@@ -47,5 +54,6 @@ private:
                             //Vale N * spacing, o sea 400 celdas por 50 m, que dan 20.000 m. Es el mismo número que hasta ahora llamábamos "el lado del terreno", porque cada baldosa es una copia entera de la malla.
                             //load lo calcula una vez, con tile_size_ = N * spacing;
                             
+    Texture texture_;
 
 };

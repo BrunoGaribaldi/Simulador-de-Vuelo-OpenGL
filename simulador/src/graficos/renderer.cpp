@@ -47,6 +47,7 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
     // las cinco mallas son del mismo avión, así que comparten la matriz de modelo.
     const Aircraft& aircraft = scene.aircraft();
     solid_shader_.set_uniform("uModel", aircraft.model());
+    solid_shader_.set_uniform("uUseTexture", 0.0f); // para el avión no usamos textura de pasto.
 
     //matriz de normales
     glm::mat3 normal_matrix = glm::transpose(glm::inverse(glm::mat3(aircraft.model())));
@@ -90,6 +91,9 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
     solid_shader_.set_uniform("uKs", terrain.material().ks);
     solid_shader_.set_uniform("uShininess", terrain.material().shininess);
 
+    glBindTextureUnit(1, terrain.texture().id());
+    solid_shader_.set_uniform("uUseTexture", 1.0f); // para el terreno si
+
     // igual que con cada malla del avión, activamos su VAO y dibujamos todos sus índices.
     glBindVertexArray(terrain.mesh().vao());
     glEnable(GL_CULL_FACE); // para el terreno si prendemos el culling.
@@ -100,6 +104,8 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
         solid_shader_.set_uniform("uNormalMatrix", glm::transpose(glm::inverse(glm::mat3(model))));
         glDrawElements(GL_TRIANGLES, terrain.mesh().count(), GL_UNSIGNED_INT, nullptr);
     }
+
+    solid_shader_.set_uniform("uUseTexture", 0.0f);
 
     //dibujamos el cubo
     //activo la malla

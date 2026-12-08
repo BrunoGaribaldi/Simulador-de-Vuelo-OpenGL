@@ -12,8 +12,8 @@ class Scene{
 
 public:
 
-    // carga en la placa todo lo que tiene la escena. Avión y skyfaces.
-    void load(const ModelData& aircraft_model, const std::vector<ImageData>& sky_faces);
+    // carga en la placa todo lo que tiene la escena. Avión y skyfaces y la textura del terreno.
+    void load(const ModelData& aircraft_model, const std::vector<ImageData>& sky_faces, const ImageData& grass);
 
     // devuelve el avión, que Renderer va a leer para dibujarlo.
     const Aircraft& aircraft(void) const {

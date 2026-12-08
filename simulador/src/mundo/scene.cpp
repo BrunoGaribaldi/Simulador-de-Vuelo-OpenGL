@@ -2,11 +2,11 @@
 #include "common/primitives.h"
 
 
-void Scene::load(const ModelData& aircraft_model, const std::vector<ImageData>& sky_faces){
+void Scene::load(const ModelData& aircraft_model, const std::vector<ImageData>& sky_faces, const ImageData& grass){
 
     // el avión carga sus mallas y arma su matriz de modelo.
     aircraft_.load(aircraft_model);
-    terrain_.load();
+    terrain_.load(grass);
     checkpoint_mesh_.load(primitives::cube());
     sky_texture_.load_cubemap(sky_faces);
 }

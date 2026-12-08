@@ -126,8 +126,10 @@ int main()
         sky_faces.push_back(resources.load_image("texturas/cielo/front.png", false));
         sky_faces.push_back(resources.load_image("texturas/cielo/back.png", false));
 
+        //para el pasto
+        ImageData grass = resources.load_image("texturas/grass.png", true);
         Scene scene;
-        scene.load(aircraft_model, sky_faces);
+        scene.load(aircraft_model, sky_faces, grass);
 
         CameraSystem camera(800, 600); //armamos la relación de aspecto de la cámara 800x600 lo mismo que usamos en glfwCreateWindow
 
