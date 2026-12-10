@@ -29,11 +29,12 @@ Son cinco cubos que se pasan en orden, y el primero está derecho adelante. El p
 
 ## Mejoras gráficas
 
+- **Antialiasing por multisampling (MSAA)** con 8 muestras por píxel, que suaviza los bordes dentados.
 - **Niebla** del color del horizonte, que funde el terreno lejano con el cielo.
 - **Reflejo del cielo** en el vidrio dorado de la cabina.
 - **Día y noche**, que se cambian con la N.
 
-Además el programa usa antialiasing por multisampling, y el terreno se repite alrededor del avión para que nunca se termine.
+Además el terreno se repite alrededor del avión para que nunca se termine.
 
 ## Dependencias
 
