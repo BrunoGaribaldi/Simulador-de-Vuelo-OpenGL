@@ -22,7 +22,7 @@ bool Renderer::init(const ShaderSource& solid_source, const ShaderSource& sky_so
 }
 
 
-void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitState& circuit, const Hud& hud){
+void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitState& circuit, const Hud& hud, bool hud_is_on){
 
     //este es el promedio de la fila del horizonte de las 4 caras laterales.
     //se recomienda calcularlo en cpu, pero da (0,76, 0,81, 0,89). Es más simple escribir ese número que programar el promedio, 
@@ -174,8 +174,8 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
 
     //dibujamos el hud.
     // va ultimo porque se dibuja sobre toda la escena
-
-    // estas dos lineas preguntan si algo estaba prendido. Guardamos el estado anterior.
+    if (hud_is_on){
+        // estas dos lineas preguntan si algo estaba prendido. Guardamos el estado anterior.
     const GLboolean depth_was_on = glIsEnabled(GL_DEPTH_TEST);
     const GLboolean cull_was_on = glIsEnabled(GL_CULL_FACE);
 
@@ -207,6 +207,6 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
     //restauramos
     if (depth_was_on) glEnable(GL_DEPTH_TEST);
     if (cull_was_on) glEnable(GL_CULL_FACE);
-
+    }
 
 }
