@@ -22,7 +22,7 @@ bool Renderer::init(const ShaderSource& solid_source, const ShaderSource& sky_so
 }
 
 
-void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitState& circuit, const Hud& hud, bool hud_is_on){
+void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitState& circuit, const Hud& hud, bool hud_is_on, bool night){
 
     //este es el promedio de la fila del horizonte de las 4 caras laterales.
     //se recomienda calcularlo en cpu, pero da (0,76, 0,81, 0,89). Es más simple escribir ese número que programar el promedio, 

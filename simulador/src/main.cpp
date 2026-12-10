@@ -23,6 +23,7 @@ int g_height = 600;
 bool g_resized = false;   // bandera. El callback la pone en true y main la vuelve a false cuando aplica el cambio.
 bool g_switch_camera = false;
 bool g_hud_is_on = true;
+bool g_night = false;
 // funcion de callback para cuando cambia el tamaño de la ventana. No la llamamos nosotros,
 // la llama GLFW adentro de glfwPollEvents cada vez que cambia el tamaño.
 // window no lo usamos, y [[maybe_unused]] evita que el compilador avise que sobra.
@@ -48,6 +49,11 @@ void key_callback(GLFWwindow* window, int key, [[maybe_unused]]  int scancode, [
     if (key == GLFW_KEY_H && action == GLFW_PRESS){
         if (g_hud_is_on) g_hud_is_on = false;
         else g_hud_is_on = true;
+    }
+
+    if (key == GLFW_KEY_N && action == GLFW_PRESS){
+        if (g_night) g_night = false;
+        else g_night = true;
     }
 }
 
@@ -205,7 +211,7 @@ int main()
                 g_switch_camera = false;
             }
             camera.update(scene.aircraft().model(), input.camera_cmd()); // le tenemos que pasar el modelo completo a la camara para que pueda situarse la camara de la cabina y de atras.
-            renderer.draw(scene, camera.data(), game.state(), hud,g_hud_is_on);    // dibujamos con la vista nueva
+            renderer.draw(scene, camera.data(), game.state(), hud,g_hud_is_on, g_night);    // dibujamos con la vista nueva
             glfwSwapBuffers(window);                               // mostramos el cuadro
         }
     }

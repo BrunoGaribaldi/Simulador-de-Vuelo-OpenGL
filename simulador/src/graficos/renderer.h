@@ -23,7 +23,7 @@ public:
     //agregamos el hud y el const de al final lo sacamos. ese const promete que draw no cambia nada de Renderer, 
     //y ahora sí lo va a cambiar, porque hud_lines_.update sube datos nuevos y cambia count_ adentro de hud_lines_, que es un miembro de Renderer.
     //con el const puesto no nos dejaría llamar a update
-    void draw(const Scene& scene, const CameraData& camera, const CircuitState& circuit, const Hud& hud, bool hud_is_on);
+    void draw(const Scene& scene, const CameraData& camera, const CircuitState& circuit, const Hud& hud, bool hud_is_on, bool night);
 private:
 
     Shader solid_shader_;   // el shader de los objetos sólidos. Se borra cuando se destruye el Renderer.
