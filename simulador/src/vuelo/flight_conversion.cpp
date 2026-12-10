@@ -1,5 +1,5 @@
 #include "vuelo/flight_conversion.h"
-
+#include <glm/glm.hpp>
 
 WorldPose to_world(const dlfdm::AircraftState& ned){
 
@@ -20,4 +20,25 @@ WorldPose to_world(const dlfdm::AircraftState& ned){
     gl.psi = -ned.psi;        // guiñada
 
     return gl;
+}
+
+hud::FlightData to_flight_data(const dlfdm::AircraftState& ned){
+    hud::FlightData data{}; // ponemos en cero.
+
+
+    //pasamos los datos de radianes a grados.
+    data.pitch = glm::degrees(ned.theta);
+    data.roll = glm::degrees(ned.phi);
+    data.heading = glm::degrees(ned.psi);
+
+    //altitud en pies.
+    data.altitude = -ned.inertial_position.z / 0.3048f; // en ned z apunta abajo asi que la damos vuelta.
+
+    //velocidad en nudos.
+    //body_velocity es la velocidad del avión en los 3 componentes, lenght da su largo.
+    data.speed = glm::length(ned.body_velocity) / 0.5144444f;
+
+    return data;
+
+
 }

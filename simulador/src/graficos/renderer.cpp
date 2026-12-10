@@ -3,21 +3,26 @@
 #include <glm/gtc/matrix_transform.hpp> // me traen glm::translate y glm::scale
 
 
-bool Renderer::init(const ShaderSource& solid_source, const ShaderSource& sky_source){
+bool Renderer::init(const ShaderSource& solid_source, const ShaderSource& sky_source, const ShaderSource& hud_source){
 
     // si el shader no compila no podemos dibujar nada, así que avisamos con false.
-    if (!solid_shader_.compile_from_source(solid_source.vs, solid_source.fs) || !sky_shader_.compile_from_source(sky_source.vs, sky_source.fs)) {
+    if (!solid_shader_.compile_from_source(solid_source.vs, solid_source.fs) || 
+        !sky_shader_.compile_from_source(sky_source.vs, sky_source.fs)       ||
+        !hud_shader_.compile_from_source(hud_source.vs, hud_source.fs)) 
+    {
         return false;
     }
 
     // el test de profundidad viene apagado. Se prende una sola vez, al iniciar.
     glEnable(GL_DEPTH_TEST);
 
+    hud_lines_.create();
+
     return true;
 }
 
 
-void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitState& circuit) const{
+void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitState& circuit, const Hud& hud){
 
     //este es el promedio de la fila del horizonte de las 4 caras laterales.
     //se recomienda calcularlo en cpu, pero da (0,76, 0,81, 0,89). Es más simple escribir ese número que programar el promedio, 
@@ -167,7 +172,41 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
         glDrawElements(GL_TRIANGLES, scene.checkpoint_mesh().count(), GL_UNSIGNED_INT, nullptr);
     }
 
-   
+    //dibujamos el hud.
+    // va ultimo porque se dibuja sobre toda la escena
+
+    // estas dos lineas preguntan si algo estaba prendido. Guardamos el estado anterior.
+    const GLboolean depth_was_on = glIsEnabled(GL_DEPTH_TEST);
+    const GLboolean cull_was_on = glIsEnabled(GL_CULL_FACE);
 
     
+
+    //  en la anterior preguntamos si estaba prendido o apagado porque ahora lo vamos a apagar.
+    // sin la profundidad las lineas del hud se dibujan siempre.
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_CULL_FACE);
+    //glEnable(GL_BLEND); // ESTO LO HACE LAS SLIDES para hacer bordes suaves. Nosotros tenemos lineas nomas.
+
+    // la ortográfica
+    hud_shader_.use();
+    float visible = 600.0f * camera.aspect;
+    float margin = 0.5f * (visible - 800.0f);
+    hud_shader_.set_uniform("uProjection", glm::ortho(-margin, 800.0f + margin, 0.0f, 600.0f));
+
+    //el color
+    hud_shader_.set_uniform("uColor", glm::vec3(0.2f, 1.0f, 0.3f)); // le mandamos un verde brillante
+
+    //subir y dibujar
+    hud_lines_.update(hud.lines());
+    glBindVertexArray(hud_lines_.vao());
+    glLineWidth(2.0f);
+    glDrawArrays(GL_LINES, 0, hud_lines_.count());// GL_LINES Toma de a dos puntos. cada par es una linea.
+    glLineWidth(1.0f);
+
+
+    //restauramos
+    if (depth_was_on) glEnable(GL_DEPTH_TEST);
+    if (cull_was_on) glEnable(GL_CULL_FACE);
+
+
 }

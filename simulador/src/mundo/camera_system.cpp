@@ -72,6 +72,8 @@ void CameraSystem::update (const glm::mat4& aircraft_model , const CameraCommand
     data_.projection = glm::perspective(glm::radians(45.0f), aspect_, near_plane, 30000.0f);
     data_.eye = eye;
 
+    data_.aspect = aspect_;
+
     data_.draw_canopy = (mode_ != CameraMode::Cockpit);
 
 

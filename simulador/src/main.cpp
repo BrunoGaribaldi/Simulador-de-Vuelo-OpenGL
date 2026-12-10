@@ -14,6 +14,7 @@
 #include <dlfdm/models/aircraft/jettrainer.h>     // el avión de la cátedra y su equilibrio
 #include "vuelo/flight_conversion.h"
 #include "mundo/game_logic.h"
+#include "mundo/hud.h"
 
 // ancho y alto del framebuffer, en píxeles. Arrancan con el tamaño inicial de la ventana.
 // Son globales, o sea que están afuera de main, para que el callback las pueda escribir y main las pueda leer.
@@ -58,6 +59,7 @@ int main()
 
     const ShaderSource& solid_source = resources.load_shader_source("solid", "shaders/solid.vs", "shaders/solid.fs");
     const ShaderSource& sky_source = resources.load_shader_source("sky", "shaders/sky.vs", "shaders/sky.fs");
+    const ShaderSource& hud_source = resources.load_shader_source("hud", "shaders/hud.vs", "shaders/hud.fs");
 
     if (solid_source.fs.empty() || solid_source.vs.empty()){
         return 1;
@@ -113,7 +115,7 @@ int main()
     {
 
         Renderer renderer;
-        if (!renderer.init(solid_source,sky_source)) {
+        if (!renderer.init(solid_source,sky_source,hud_source)) {
             exit_code = 1;
         }
 
@@ -134,6 +136,8 @@ int main()
         CameraSystem camera(800, 600); //armamos la relación de aspecto de la cámara 800x600 lo mismo que usamos en glfwCreateWindow
 
         GameLogic game;
+
+        Hud hud;
 
         InputHandler input;
 
@@ -176,6 +180,10 @@ int main()
             }
             //
 
+            //hud
+            hud::FlightData flight = to_flight_data(fdm.getState()); //datos de vuelo en pies, nudos y grados.
+            hud.update(flight);
+
             // actualizamos la pose del avion con el fdm
             scene.update(to_world(fdm.getState()));
 
@@ -191,7 +199,7 @@ int main()
                 g_switch_camera = false;
             }
             camera.update(scene.aircraft().model(), input.camera_cmd()); // le tenemos que pasar el modelo completo a la camara para que pueda situarse la camara de la cabina y de atras.
-            renderer.draw(scene, camera.data(), game.state());                   // dibujamos con la vista nueva
+            renderer.draw(scene, camera.data(), game.state(), hud);    // dibujamos con la vista nueva
             glfwSwapBuffers(window);                               // mostramos el cuadro
 
         }
