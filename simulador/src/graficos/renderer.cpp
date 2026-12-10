@@ -78,6 +78,9 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
     // activamos el programa. glDrawElements dibuja con el programa que esté activo.
     solid_shader_.use();
 
+    const glm::mat4 shift = glm::translate(glm::mat4(1.0f), -scene.aircraft().position());
+
+
     // la vista y la proyección son las mismas para todo lo que se dibuja en este cuadro.
     solid_shader_.set_uniform("uView", camera.view);
     solid_shader_.set_uniform("uProjection", camera.projection);
@@ -101,7 +104,9 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
 
     // las cinco mallas son del mismo avión, así que comparten la matriz de modelo.
     const Aircraft& aircraft = scene.aircraft();
-    solid_shader_.set_uniform("uModel", aircraft.model());
+    //solid_shader_.set_uniform("uModel", aircraft.model());
+
+    solid_shader_.set_uniform("uModel", shift * aircraft.model());
     solid_shader_.set_uniform("uUseTexture", 0.0f); // para el avión no usamos textura de pasto.
 
     //matriz de normales
@@ -157,7 +162,8 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
 
     //recorremos las matrices modelo del terreno.
     for (const glm::mat4& model : terrain.models()) {
-        solid_shader_.set_uniform("uModel", model);
+        //solid_shader_.set_uniform("uModel", model);
+        solid_shader_.set_uniform("uModel", shift * model);
         solid_shader_.set_uniform("uNormalMatrix", glm::transpose(glm::inverse(glm::mat3(model))));
         glDrawElements(GL_TRIANGLES, terrain.mesh().count(), GL_UNSIGNED_INT, nullptr);
     }
@@ -180,7 +186,8 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
 
         glm::mat4 model = glm::translate(glm::mat4(1.0f), circuit.checkpoints[i]); // la traslación lo pone en el centro del checkpoint.
         model = glm::scale(model, glm::vec3(80.0f)); //escalamos a 80
-        solid_shader_.set_uniform("uModel", model);
+        //solid_shader_.set_uniform("uModel", model);
+        solid_shader_.set_uniform("uModel", shift * model);
         solid_shader_.set_uniform("uNormalMatrix", glm::transpose(glm::inverse(glm::mat3(model))));
         solid_shader_.set_uniform("uKd", color); 
         solid_shader_.set_uniform("uKs", glm::vec3(0.0f));

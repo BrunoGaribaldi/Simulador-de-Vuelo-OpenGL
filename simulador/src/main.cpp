@@ -15,6 +15,7 @@
 #include "vuelo/flight_conversion.h"
 #include "mundo/game_logic.h"
 #include "mundo/hud.h"
+#include <glm/gtc/matrix_transform.hpp>
 
 // ancho y alto del framebuffer, en píxeles. Arrancan con el tamaño inicial de la ventana.
 // Son globales, o sea que están afuera de main, para que el callback las pueda escribir y main las pueda leer.
@@ -210,7 +211,11 @@ int main()
                 camera.next_mode();
                 g_switch_camera = false;
             }
-            camera.update(scene.aircraft().model(), input.camera_cmd()); // le tenemos que pasar el modelo completo a la camara para que pueda situarse la camara de la cabina y de atras.
+            //camera.update(scene.aircraft().model(), input.camera_cmd()); // le tenemos que pasar el modelo completo a la camara para que pueda situarse la camara de la cabina y de atras.
+            //arreglo vibración cabina. corremos todo para que el avión quede en el origen, así los números son chicos y no vibran debido a errores con float.
+            const glm::mat4 shift = glm::translate(glm::mat4(1.0f), -scene.aircraft().position());
+            camera.update(shift * scene.aircraft().model(), input.camera_cmd());
+
             renderer.draw(scene, camera.data(), game.state(), hud,g_hud_is_on, g_night);    // dibujamos con la vista nueva
             glfwSwapBuffers(window);                               // mostramos el cuadro
         }
