@@ -41,7 +41,7 @@ void framebuffer_size_callback([[maybe_unused]] GLFWwindow* window, int width, i
 }
 
 //calback para la camara. Tecla C y H y N para noche.
-void key_callback(GLFWwindow* window, int key, [[maybe_unused]]  int scancode, [[maybe_unused]]  int action, [[maybe_unused]] int mods){
+void key_callback([[maybe_unused]] GLFWwindow* window, int key, [[maybe_unused]] int scancode, int action, [[maybe_unused]] int mods){
     
     if (key == GLFW_KEY_C && action == GLFW_PRESS){
         g_switch_camera = true;

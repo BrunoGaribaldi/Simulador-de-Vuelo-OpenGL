@@ -17,9 +17,11 @@ INC_DIRS = src $(GLAD_INC_DIRS) $(DLFDM_INC_DIRS) $(STB_DIR)
 LIB_DIRS = src src/common src/graficos src/mundo src/vuelo $(GLAD_LIB_DIRS) $(DLFDM_LIB_DIRS)
 
 # Opciones de compilación y bibliotecas. Con -MMD -MP, el compilador
-# anota en archivos .d qué headers usa cada archivo de código
+# anota en archivos .d qué headers usa cada archivo de código.
+# -O2 le pide al compilador que optimice el código, así el programa corre más rápido.
+# -g deja la información para depurar, que no cambia la velocidad
 CPPFLAGS = $(addprefix -I,$(INC_DIRS)) -MMD -MP
-CXXFLAGS = -std=c++17 -g -Wall -Wextra
+CXXFLAGS = -std=c++17 -O2 -g -Wall -Wextra
 LDLIBS   = -lglfw
 
 # Buscar los archivos de código y armar la lista de objetos
