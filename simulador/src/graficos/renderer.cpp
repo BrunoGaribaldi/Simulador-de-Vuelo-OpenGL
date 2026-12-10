@@ -27,11 +27,20 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
     //este es el promedio de la fila del horizonte de las 4 caras laterales.
     //se recomienda calcularlo en cpu, pero da (0,76, 0,81, 0,89). Es más simple escribir ese número que programar el promedio, 
     //y como las imágenes no cambian, da lo mismo
-    const glm::vec3 fog_color(0.76f, 0.81f, 0.89f);
+    // el tinte del cielo. De día vale 1 y no cambia nada. De noche es un azul oscuro que oscurece el cielo,
+    // la niebla y el reflejo de la cabina. Se calcula una sola vez y se usa en los tres lugares.
+    glm::vec3 sky_tint(1.0f);
+    if (night){
+        sky_tint = glm::vec3(0.10f, 0.12f, 0.22f);
+    }
+
+    // la niebla es el color del horizonte con el mismo tinte del cielo, así de noche tampoco queda una franja.
+    const glm::vec3 fog_color = glm::vec3(0.76f, 0.81f, 0.89f) * sky_tint;
+
 
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-     //dibujamos el cielo
+    //dibujamos el cielo
     //activamos el shader.
     sky_shader_.use();
 
@@ -43,6 +52,7 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
 
     //
     sky_shader_.set_uniform("uFogColor", fog_color);
+    sky_shader_.set_uniform("uSkyTint", sky_tint); // cada programa tiene sus uniforms. Si no se manda, vale 0 y el cielo sale negro.
 
     //textura en unidad 0
     glBindTextureUnit(0, scene.sky_texture().id());
@@ -75,13 +85,19 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
     //phong
     //la dirección del sol la cambiamos respecto a la etapa 3 para que coincida con el cielo y el sombreado quede coherente con el mismo.
     solid_shader_.set_uniform("uLightDir", glm::normalize(glm::vec3(-0.71, 0.56, 0.42)));
-    solid_shader_.set_uniform("uLightColor", glm::vec3(0.8f));
-    solid_shader_.set_uniform("uAmbient", glm::vec3(0.2f));
     solid_shader_.set_uniform("uEyePos", camera.eye);
-
     //neblina
     solid_shader_.set_uniform("uFogColor", fog_color);
     solid_shader_.set_uniform("uFogVisibility", (float)18000.0f);
+    solid_shader_.set_uniform("uSkyTint", sky_tint); // para el reflejo de la cabina.
+    if (night){
+        solid_shader_.set_uniform("uLightColor", glm::vec3(0.22f, 0.25f, 0.35f)); //Luz de luna.
+        solid_shader_.set_uniform("uAmbient", glm::vec3(0.04f, 0.05f, 0.08f));
+    }else{
+        solid_shader_.set_uniform("uLightColor", glm::vec3(0.8f));
+        solid_shader_.set_uniform("uAmbient", glm::vec3(0.2f));
+    }
+
 
     // las cinco mallas son del mismo avión, así que comparten la matriz de modelo.
     const Aircraft& aircraft = scene.aircraft();
