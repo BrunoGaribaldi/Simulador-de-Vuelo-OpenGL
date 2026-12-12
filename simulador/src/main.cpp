@@ -58,7 +58,7 @@ void key_callback([[maybe_unused]] GLFWwindow* window, int key, [[maybe_unused]]
     }
 }
 
-// PRUEBA luces de las alas. Dice si están prendidas, un segundo sí y un segundo no.
+// luces de las alas. Dice si están prendidas, un segundo sí y un segundo no.
 // recibe el reloj en segundos. Al pasarlo a int se pierden los decimales, y el % 2 da 0 en los segundos pares.
 bool wing_lights_are_on(double time){
     return (int)time % 2 == 0;

@@ -100,7 +100,7 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
         solid_shader_.set_uniform("uAmbient", glm::vec3(0.2f));
     }
 
-    // PRUEBA luces de las alas.
+    // luces de las alas.
     // las puntas de las alas en coordenadas del modelo. La nariz apunta a -X, así que la izquierda es +Z y la derecha -Z.
     const glm::vec3 left_tip(0.46f, -0.19f, 1.75f);
     const glm::vec3 right_tip(0.46f, -0.19f, -1.75f);
@@ -217,7 +217,7 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
     }
 
     // TODAVÍA TENEMOS ACTIVA LA MALLA DEL CUBO, APROVECHAMOS PARA LAS LUCES DE LAS ALAS.
-    // PRUEBA luces de las alas.
+    // luces de las alas.
     // una luz puntual ilumina lo que tiene cerca, pero ella no se ve. Para ver el foquito dibujamos un cubo chico en cada punta.
     // usamos la misma malla de los checkpoints, que ya quedó activada arriba.
     if (wing_lights_on){

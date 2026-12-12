@@ -33,6 +33,7 @@ Son cinco cubos que se pasan en orden, y el primero está derecho adelante. El p
 - **Niebla** del color del horizonte, que funde el terreno lejano con el cielo.
 - **Reflejo del cielo** en el vidrio dorado de la cabina.
 - **Día y noche**, que se cambian con la N.
+- **Luces en las puntas de las alas**, roja a la izquierda y verde a la derecha, que titilan e iluminan el avión. Se notan más de noche.
 
 Además el terreno se repite alrededor del avión para que nunca se termine.
 

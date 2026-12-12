@@ -30,7 +30,7 @@ uniform float uShininess;   // el exponente ns, qué tan concentrado es el brill
 uniform vec3 uFogColor;         //color de la niebla.
 uniform float uFogVisibility;   //distancia V en metros de la niebla.
 
-// PRUEBA luces de las alas. Son luces puntuales, así que de cada una hace falta la posición y el color.
+// luces de las alas. Son luces puntuales, así que de cada una hace falta la posición y el color.
 // cuando están apagadas el color llega en (0,0,0) y no suman nada.
 uniform vec3 uLeftLightPos;
 uniform vec3 uLeftLightColor;
@@ -58,7 +58,7 @@ vec3 phong(vec3 P, vec3 N, vec3 kd){
     return ambient + diffuse + specular;
 }
 
-// PRUEBA luces de las alas. Es el mismo phong pero para una luz puntual.
+// luces de las alas. Es el mismo phong pero para una luz puntual.
 // No suma la luz ambiente, porque es una sola para toda la escena y ya la sumó phong().
 vec3 phong_point(vec3 P, vec3 N, vec3 kd, vec3 lightPos, vec3 lightColor){
 
@@ -94,7 +94,7 @@ void main()
 
     vec3 color = phong(vPos, N, kd);
 
-    // PRUEBA luces de las alas. Se suman a lo que ya daba el sol.
+    // luces de las alas. Se suman a lo que ya daba el sol.
     color = color + phong_point(vPos, N, kd, uLeftLightPos, uLeftLightColor);
     color = color + phong_point(vPos, N, kd, uRightLightPos, uRightLightColor);
 
