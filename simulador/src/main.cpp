@@ -58,6 +58,11 @@ void key_callback([[maybe_unused]] GLFWwindow* window, int key, [[maybe_unused]]
     }
 }
 
+// PRUEBA luces de las alas. Dice si están prendidas, un segundo sí y un segundo no.
+// recibe el reloj en segundos. Al pasarlo a int se pierden los decimales, y el % 2 da 0 en los segundos pares.
+bool wing_lights_are_on(double time){
+    return (int)time % 2 == 0;
+}
 
 int main()
 {
@@ -216,7 +221,7 @@ int main()
             const glm::mat4 shift = glm::translate(glm::mat4(1.0f), -scene.aircraft().position());
             camera.update(shift * scene.aircraft().model(), input.camera_cmd());
 
-            renderer.draw(scene, camera.data(), game.state(), hud,g_hud_is_on, g_night);    // dibujamos con la vista nueva
+            renderer.draw(scene, camera.data(), game.state(), hud,g_hud_is_on, g_night, wing_lights_are_on(now));    // dibujamos con la vista nueva
             glfwSwapBuffers(window);                               // mostramos el cuadro
         }
     }

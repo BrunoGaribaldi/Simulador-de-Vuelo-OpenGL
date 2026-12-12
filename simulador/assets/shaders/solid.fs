@@ -30,6 +30,13 @@ uniform float uShininess;   // el exponente ns, qué tan concentrado es el brill
 uniform vec3 uFogColor;         //color de la niebla.
 uniform float uFogVisibility;   //distancia V en metros de la niebla.
 
+// PRUEBA luces de las alas. Son luces puntuales, así que de cada una hace falta la posición y el color.
+// cuando están apagadas el color llega en (0,0,0) y no suman nada.
+uniform vec3 uLeftLightPos;
+uniform vec3 uLeftLightColor;
+uniform vec3 uRightLightPos;
+uniform vec3 uRightLightColor;
+
 //kd para decidir si usamos el color o la textura.
 vec3 phong(vec3 P, vec3 N, vec3 kd){
 
@@ -51,6 +58,30 @@ vec3 phong(vec3 P, vec3 N, vec3 kd){
     return ambient + diffuse + specular;
 }
 
+// PRUEBA luces de las alas. Es el mismo phong pero para una luz puntual.
+// No suma la luz ambiente, porque es una sola para toda la escena y ya la sumó phong().
+vec3 phong_point(vec3 P, vec3 N, vec3 kd, vec3 lightPos, vec3 lightColor){
+
+    vec3 L = normalize(lightPos - P);   // hacia la luz. Ahora cambia en cada punto.
+    vec3 V = normalize(uEyePos - P);    // hacia la cámara
+
+    // la atenuación. Cuanto más lejos está la luz, menos ilumina.
+    float dL = length(lightPos - P);
+    float fatt = min(1.0 / (1.0 + 0.2 * dL + 0.5 * dL * dL), 1.0);
+
+    float NdotL = max(dot(N, L), 0.0);
+
+    vec3 diffuse = lightColor * kd * NdotL;
+
+    vec3 specular = vec3(0.0);
+    if (NdotL > 0.0) {
+        vec3 R = reflect(-L, N);
+        specular = lightColor * uKs * pow(max(dot(R, V), 0.0), uShininess);
+    }
+
+    return fatt * (diffuse + specular);
+}
+
 
 void main()
 {
@@ -62,6 +93,10 @@ void main()
     vec3 N = normalize(vNormal);
 
     vec3 color = phong(vPos, N, kd);
+
+    // PRUEBA luces de las alas. Se suman a lo que ya daba el sol.
+    color = color + phong_point(vPos, N, kd, uLeftLightPos, uLeftLightColor);
+    color = color + phong_point(vPos, N, kd, uRightLightPos, uRightLightColor);
 
     vec3 V = normalize(uEyePos - vPos);
     vec3 R = reflect(-V, N);

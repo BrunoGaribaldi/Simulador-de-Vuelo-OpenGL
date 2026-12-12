@@ -115,7 +115,7 @@ const ModelData& ResourceManager::load_model(const std::string& name, const std:
 
             //buscamos la malla del material, si no existe se crea vacía. Va con & para no modificar una copia.
             MeshData& mesh = model[material];
-
+            
             //dividimos la cara en triángulos con las esquinas 0, i e i + 1.
             for (unsigned int i = 1; i + 1 < corners.size(); i++) {
                 unsigned int first = mesh.vertices.size(); //índice del primer vértice de este triángulo.

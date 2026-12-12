@@ -22,7 +22,7 @@ bool Renderer::init(const ShaderSource& solid_source, const ShaderSource& sky_so
 }
 
 
-void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitState& circuit, const Hud& hud, bool hud_is_on, bool night){
+void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitState& circuit, const Hud& hud, bool hud_is_on, bool night, bool wing_lights_on){
 
     //este es el promedio de la fila del horizonte de las 4 caras laterales.
     //se recomienda calcularlo en cpu, pero da (0,76, 0,81, 0,89). Es más simple escribir ese número que programar el promedio, 
@@ -39,7 +39,6 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
 
 
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
     //dibujamos el cielo
     //activamos el shader.
     sky_shader_.use();
@@ -101,6 +100,26 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
         solid_shader_.set_uniform("uAmbient", glm::vec3(0.2f));
     }
 
+    // PRUEBA luces de las alas.
+    // las puntas de las alas en coordenadas del modelo. La nariz apunta a -X, así que la izquierda es +Z y la derecha -Z.
+    const glm::vec3 left_tip(0.46f, -0.19f, 1.75f);
+    const glm::vec3 right_tip(0.46f, -0.19f, -1.75f);
+
+    // las pasamos al mundo con la misma matriz que el avión, así las luces se mueven y giran con él.
+    const glm::mat4 lights_model = shift * scene.aircraft().model();
+    solid_shader_.set_uniform("uLeftLightPos", glm::vec3(lights_model * glm::vec4(left_tip, 1.0f)));
+    solid_shader_.set_uniform("uRightLightPos", glm::vec3(lights_model * glm::vec4(right_tip, 1.0f)));
+
+    // rojo a la izquierda y verde a la derecha, como en un avión de verdad. Apagadas valen 0.
+    glm::vec3 left_color(0.0f);
+    glm::vec3 right_color(0.0f);
+    if (wing_lights_on){
+        left_color = glm::vec3(3.0f, 0.0f, 0.0f);
+        right_color = glm::vec3(0.0f, 3.0f, 0.0f);
+    }
+    solid_shader_.set_uniform("uLeftLightColor", left_color);
+    solid_shader_.set_uniform("uRightLightColor", right_color);
+
 
     // las cinco mallas son del mismo avión, así que comparten la matriz de modelo.
     const Aircraft& aircraft = scene.aircraft();
@@ -139,6 +158,7 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
         glDrawElements(GL_TRIANGLES, mesh.count(), GL_UNSIGNED_INT, nullptr);
     }
 
+
     //dibujamos el terreno.
     const Terrain& terrain = scene.terrain();
 
@@ -170,6 +190,7 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
 
     solid_shader_.set_uniform("uUseTexture", 0.0f);
 
+
     //dibujamos el cubo
     //activo la malla
     glBindVertexArray(scene.checkpoint_mesh().vao());
@@ -195,6 +216,28 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
         glDrawElements(GL_TRIANGLES, scene.checkpoint_mesh().count(), GL_UNSIGNED_INT, nullptr);
     }
 
+    // TODAVÍA TENEMOS ACTIVA LA MALLA DEL CUBO, APROVECHAMOS PARA LAS LUCES DE LAS ALAS.
+    // PRUEBA luces de las alas.
+    // una luz puntual ilumina lo que tiene cerca, pero ella no se ve. Para ver el foquito dibujamos un cubo chico en cada punta.
+    // usamos la misma malla de los checkpoints, que ya quedó activada arriba.
+    if (wing_lights_on){
+        solid_shader_.set_uniform("uAmbient", glm::vec3(1.0f)); // con ambiente en 1 el cubo se ve de su color puro, como si brillara.
+
+        glm::mat4 model = glm::translate(lights_model, left_tip);
+        model = glm::scale(model, glm::vec3(0.04f)); // 0.06 del modelo por 2.4 son unos 14 cm.
+        solid_shader_.set_uniform("uModel", model);
+        solid_shader_.set_uniform("uNormalMatrix", glm::transpose(glm::inverse(glm::mat3(model))));
+        solid_shader_.set_uniform("uKd", glm::vec3(1.0f, 0.0f, 0.0f));
+        glDrawElements(GL_TRIANGLES, scene.checkpoint_mesh().count(), GL_UNSIGNED_INT, nullptr);
+
+        model = glm::translate(lights_model, right_tip);
+        model = glm::scale(model, glm::vec3(0.04f));
+        solid_shader_.set_uniform("uModel", model);
+        solid_shader_.set_uniform("uNormalMatrix", glm::transpose(glm::inverse(glm::mat3(model))));
+        solid_shader_.set_uniform("uKd", glm::vec3(0.0f, 1.0f, 0.0f));
+        glDrawElements(GL_TRIANGLES, scene.checkpoint_mesh().count(), GL_UNSIGNED_INT, nullptr);
+    }
+
     //dibujamos el hud.
     // va ultimo porque se dibuja sobre toda la escena
     if (hud_is_on){
@@ -215,6 +258,7 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
     float visible = 600.0f * camera.aspect;
     float margin = 0.5f * (visible - 800.0f);
     hud_shader_.set_uniform("uProjection", glm::ortho(-margin, 800.0f + margin, 0.0f, 600.0f));
+    //hud_shader_.set_uniform("uProjection", glm::ortho(0.0f, 800.0f, 0.0f, 600.0f));
 
     //el color
     hud_shader_.set_uniform("uColor", glm::vec3(0.2f, 1.0f, 0.3f)); // le mandamos un verde brillante
