@@ -17,6 +17,8 @@ void main(){
     float elevation = normalize(vDirection).y; //vale 0 en el horizonte. 1 mirando derecho para arriba. negativa por debajo del horizonte.
 
     float f = 1.0 - smoothstep(0.0, 0.1, elevation); //smoothstep(a, b, x) vale 0 si x está por debajo de a, 1 si está por encima de b, y en el medio sube con una curva suave
+                                                    // 0 es el horizonte, y de ahí para abajo no quiero ver el cubemap.
+                                                    // 0,1 es aprox 6 grados arriba del horizonte, es para fundir el color nomas.
 
     color = mix(color, uFogColor, f);
 

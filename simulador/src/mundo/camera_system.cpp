@@ -41,6 +41,7 @@ void CameraSystem::update (const glm::mat4& aircraft_model , const CameraCommand
     }else{
         near_plane = 1.0f;
         // la orbital. Los deltas del mouse se suman solo acá, así en las otras vistas el mouse no la mueve.
+        // esto me deja la traslación del avión. Multiplicar la matriz por (0, 0, 0, 1) te devuelve la cuarta columna, que es la traslación. O sea, el lugar del mundo donde está el avión.
         glm::vec3 target = glm::vec3(aircraft_model * glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
 
         yaw_ = yaw_ + cmd.yaw_delta; // el yaw no lo acotamos porque puede girar los 360 grados.

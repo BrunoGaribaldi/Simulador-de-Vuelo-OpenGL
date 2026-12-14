@@ -48,6 +48,8 @@ void Texture::load_2d(const ImageData& image){
 
     // 4. parametrizar. Para achicar usamos los mipmaps. Promedia dentro de un nivel y también entre los dos niveles
     // más cercanos, así de lejos no aparecen patrones raros. Para agrandar alcanza con mezclar los 4 vecinos.
+    //glTextureParameteri(id_, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    //glTextureParameteri(id_, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     glTextureParameteri(id_, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTextureParameteri(id_, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 

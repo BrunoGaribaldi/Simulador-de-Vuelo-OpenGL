@@ -39,6 +39,7 @@ private:
     CameraData data_;   // la vista y la proyección. Las arman update y set_viewport.
 
     // la órbita. Los ángulos van en radianes y la distancia en unidades del mundo.
+    // valores iniciales. La cámara arranca adelante y a la derecha del avión.
     float yaw_ = glm::radians(-60.0f);
     float pitch_ = glm::radians(20.0f);
     float distance_ = 25.0f;

@@ -39,6 +39,7 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
 
 
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    
     //dibujamos el cielo
     //activamos el shader.
     sky_shader_.use();

@@ -102,11 +102,15 @@ void main()
     vec3 R = reflect(-V, N);
 
     float d = length(vPos - uEyePos); // distancia d para neblina.
-    float f = 1.0 - exp(-d/uFogVisibility);
+    //float exponente = (d/uFogVisibility) * (d/uFogVisibility); //niebla cuadrática
+    float exponente = (d/uFogVisibility);
+    float f = 1.0 - exp(-exponente); 
     color = mix(color, texture(uSky, R).rgb * uSkyTint, uReflect); // el tinte va solo sobre el cielo reflejado, no sobre todo el color.
 
+    // la niebla se calcula despues de phong porque no se ilumina.
+    // si la calculamos antes de phong tendriamos sombras, se vería mas oscuro donde no da el sol. NO tiene sentido.
     color = mix(color, uFogColor, f); // f=0 da color. con f = 1 da uFogColor. Al medio mezcla. 
     FragColor = vec4(color, 1.0);
 
-    //FragColor = vec4(vNormal * 0.5 + 0.5, 1.0); Pintamos con las normales.
+    //FragColor = vec4(vNormal * 0.5 + 0.5, 1.0); //Pintamos con las normales.
 }
