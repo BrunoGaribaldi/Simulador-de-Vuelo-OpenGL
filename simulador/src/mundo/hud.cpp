@@ -90,6 +90,7 @@ void Hud::add_number(int value, glm::vec2 right_bottom, float w, float h){
 
     // qué segmentos prende cada dígito, del 0 al 9. Cada bit es un segmento,
     // el bit 0 es a, el 1 es b y así hasta el 6, que es g. Se leen de derecha a izquierda.
+    //se 0b es binario. se ordenan gfedcba
     const int digits[10] = {
         0b0111111,  // 0, todos menos g
         0b0000110,  // 1, b y c
@@ -126,6 +127,7 @@ void Hud::add_number(int value, glm::vec2 right_bottom, float w, float h){
 
         for (int s = 0; s < 7; s++) {
             // corremos los bits s lugares a la derecha y miramos el último. Si vale 1, el segmento s está prendido.
+            // para saber si esta prendido usamos ese & 1
             if ((digits[digit] >> s) & 1) {
                 // escalamos el segmento al tamaño del dígito y lo trasladamos a su esquina.
                 add_line(corner + segments[s][0] * glm::vec2(w, h),

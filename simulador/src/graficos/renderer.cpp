@@ -124,6 +124,8 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
 
     // las cinco mallas son del mismo avión, así que comparten la matriz de modelo.
     const Aircraft& aircraft = scene.aircraft();
+    const Terrain& terrain = scene.terrain();
+    glBindTextureUnit(1, terrain.texture().id()); // lo uso para el pasto en la cabina.
     //solid_shader_.set_uniform("uModel", aircraft.model());
 
     solid_shader_.set_uniform("uModel", shift * aircraft.model());
@@ -161,7 +163,7 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
 
 
     //dibujamos el terreno.
-    const Terrain& terrain = scene.terrain();
+    //const Terrain& terrain = scene.terrain();
 
     // el terreno tiene su propia matriz de modelo, la que lo centra debajo del avión,
     // así que hay que mandar la suya y su matriz de normales. Pisan las del avión, que ya se dibujó.`
@@ -174,7 +176,7 @@ void Renderer::draw(const Scene& scene, const CameraData& camera, const CircuitS
     solid_shader_.set_uniform("uShininess", terrain.material().shininess);
     solid_shader_.set_uniform("uReflect", 0.0f);
 
-    glBindTextureUnit(1, terrain.texture().id());
+    //glBindTextureUnit(1, terrain.texture().id());
     solid_shader_.set_uniform("uUseTexture", 1.0f); // para el terreno si
 
     // igual que con cada malla del avión, activamos su VAO y dibujamos todos sus índices.

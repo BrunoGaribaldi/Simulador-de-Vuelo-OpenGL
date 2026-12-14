@@ -82,6 +82,28 @@ vec3 phong_point(vec3 P, vec3 N, vec3 kd, vec3 lightPos, vec3 lightColor){
     return fatt * (diffuse + specular);
 }
 
+vec3 cabina (vec3 R){ // en la cabina reflejamos cielo, niebla y pasto.
+
+    float elevation = normalize(R).y;
+
+    if (elevation >= 0.0){ // el cielo
+        vec3 sky = texture(uSky, R).rgb * uSkyTint;
+        float f_horizon = 1.0 - smoothstep(0.0, 0.1, elevation);   // 1 en el horizonte, 0 a partir de 0,1
+        sky = mix(sky, uFogColor, f_horizon);
+        return sky;
+
+    }else{ // el pasto
+        vec3 grass = textureLod(uTexture, vec2(0.5, 0.5), 8.0).rgb; // me permite elegir el nivel de mipmap. elijo el ultimo el 1x1. Las coords dan igual
+        vec3 L = normalize(uLightDir);
+        float NdotL = max(dot(vec3(0.0, 1.0, 0.0), L), 0.0); // armo una normal del pasto como 0,1,0. NO es la real del pasto, es simulada. Producto punto con el sol.
+        grass = grass * (uAmbient + uLightColor * NdotL); // hacemos un mini phong sin la componente especular.
+        float f_horizon = 1.0 - smoothstep(0.0, 0.1, -elevation); //smoothstep(0.0, 0.1, x) funciona para x entre 0 y 1. En el piso, la y del reflejo es negativa. La damos vuelta.
+        grass = mix(grass, uFogColor, f_horizon);
+
+        return grass;
+    }
+}
+
 
 void main()
 {
@@ -101,14 +123,17 @@ void main()
     vec3 V = normalize(uEyePos - vPos);
     vec3 R = reflect(-V, N);
 
+    if (uReflect>0){
+        color = mix(color, cabina(R), uReflect);
+    }
+
+
+    // la niebla se calcula despues de phong porque no se ilumina.
+    // si la calculamos antes de phong tendriamos sombras, se vería mas oscuro donde no da el sol. NO tiene sentido.
     float d = length(vPos - uEyePos); // distancia d para neblina.
     //float exponente = (d/uFogVisibility) * (d/uFogVisibility); //niebla cuadrática
     float exponente = (d/uFogVisibility);
     float f = 1.0 - exp(-exponente); 
-    color = mix(color, texture(uSky, R).rgb * uSkyTint, uReflect); // el tinte va solo sobre el cielo reflejado, no sobre todo el color.
-
-    // la niebla se calcula despues de phong porque no se ilumina.
-    // si la calculamos antes de phong tendriamos sombras, se vería mas oscuro donde no da el sol. NO tiene sentido.
     color = mix(color, uFogColor, f); // f=0 da color. con f = 1 da uFogColor. Al medio mezcla. 
     FragColor = vec4(color, 1.0);
 
