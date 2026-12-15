@@ -65,6 +65,10 @@ void Hud::update(const hud::FlightData& data){
             // las dos patitas, una en cada punta.
             add_line(rotate(glm::vec2(-90.0f, y), r), rotate(glm::vec2(-90.0f, y + tick), r));
             add_line(rotate(glm::vec2(90.0f, y), r), rotate(glm::vec2(90.0f, y + tick), r));
+
+            //Los números de cada escalón.
+            add_number(std::abs(a), rotate(glm::vec2(-96.0f, y - 6.0f), r), 7.0f, 12.0f);
+            add_number(std::abs(a), rotate(glm::vec2(114.0f, y - 6.0f), r), 7.0f, 12.0f);
         }
     }
 
